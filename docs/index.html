@@ -48,7 +48,7 @@ html, body { margin: 0; background: var(--color-bg); color: var(--color-fg); fon
 .pc-lede { font-size: 18px; max-width: 68ch; margin: 0 0 var(--cds-gap-sm); line-height: 1.5; }
 .pc-sub { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); max-width: 78ch; margin: 0; line-height: 1.55; }
 .pc-stamp { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: var(--cds-gap-sm) 0 0; }
-.pc-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--cds-gap-md); }
+.pc-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: var(--cds-gap-md); }
 .pc-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; }
 .pc-tile .lbl { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0 0 var(--cds-gap-xs); }
 .pc-tile .big { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; margin: 0; }
@@ -146,6 +146,12 @@ footer a { color: inherit; }
       <p class="rk" data-rank="fourth_short_cost_rank"><b data-draw="rank" data-field="fourth_short_cost_rank">—</b> of 32</p>
       <p class="note">Points of win probability lost vs the best play choice on 4th and 1 to 2.</p>
     </div>
+    <div class="pc-card pc-tile">
+      <p class="lbl">Win prob. given up on go, kick or punt</p>
+      <p class="big" data-draw="kpi" data-fmt="pts1" data-field="decision_cost">—</p>
+      <p class="rk" data-rank="decision_cost_rank"><b data-draw="rank" data-field="decision_cost_rank">—</b> of 32</p>
+      <p class="note"><span data-draw="kpi" data-fmt="int" data-field="decision_misses">—</span> of <span data-draw="kpi" data-fmt="int" data-field="decisions">—</span> 4th downs went against the model by a point or more.</p>
+    </div>
   </section>
 
   <section class="pc-card pc-game" id="game">
@@ -163,6 +169,7 @@ footer a { color: inherit; }
       <div class="pc-card pc-tile"><p class="lbl">Execution per play</p><p class="big" data-draw="g_kpi" data-fmt="epa" data-field="execution">—</p><p class="rk" data-g-rank="execution_rank"><b data-draw="g_rank" data-field="execution_rank">—</b> that week</p></div>
       <div class="pc-card pc-tile"><p class="lbl">Early-down pass rate</p><p class="big" data-draw="g_kpi" data-fmt="pct" data-field="early_pass_rate">—</p><p class="note">1st and 2nd down, neutral situations.</p></div>
       <div class="pc-card pc-tile"><p class="lbl">Run-pass switching</p><p class="big" data-draw="g_kpi" data-fmt="pts" data-field="alternation_gap">—</p><p class="note">Season average <span data-draw="kpi" data-fmt="pts" data-field="alternation_gap">—</span>.</p></div>
+      <div class="pc-card pc-tile"><p class="lbl">Win prob. lost on go, kick or punt</p><p class="big" data-draw="g_kpi" data-fmt="pts1" data-field="decision_cost">—</p><p class="note">Against the model on <span data-draw="g_kpi" data-fmt="int" data-field="decision_misses">—</span> 4th downs.</p></div>
     </div>
     <h3>Costliest calls in this game</h3>
     <div class="pc-tablewrap">
@@ -171,7 +178,15 @@ footer a { color: inherit; }
         <tbody data-draw="game_costly"></tbody>
       </table>
     </div>
-    <h3>4th and short</h3>
+    <h3>Every 4th down: go, kick or punt</h3>
+    <div class="pc-tablewrap">
+      <table class="pc-table">
+        <thead><tr><th class="l">Qtr</th><th class="l">Situation</th><th class="l">Score</th><th class="l">Call</th><th class="l">Model</th><th>Go</th><th>Kick</th><th>Punt</th><th>Win prob. lost</th></tr></thead>
+        <tbody data-draw="game_decisions"></tbody>
+      </table>
+    </div>
+    <p class="pc-sub" style="margin-top:6px">Go, Kick and Punt are Dallas's win probability with each choice. Toss-ups (under a point apart) aren't counted against the call.</p>
+    <h3>Play call on 4th and short</h3>
     <div class="pc-tablewrap">
       <table class="pc-table">
         <thead><tr><th class="l">Qtr</th><th class="l">Situation</th><th class="l">Score</th><th class="l">Call</th><th class="l">Best call</th><th class="l">Converted</th><th>Win prob. lost</th></tr></thead>
@@ -218,9 +233,20 @@ footer a { color: inherit; }
       <table class="pc-table">
         <thead><tr>
           <th class="l">Game</th><th>Plays</th><th>EPA/play</th><th>Call value</th><th>Call rank</th><th>Execution</th>
-          <th>Early-down pass rate</th><th>Switching</th><th>Sets of downs vs exp.</th><th>4th and short WP lost</th>
+          <th>Early-down pass rate</th><th>Switching</th><th>Sets of downs vs exp.</th><th>4th and short WP lost</th><th>Go/kick/punt WP lost</th>
         </tr></thead>
         <tbody data-draw="weeks_tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="pc-sec" id="decisions">
+    <h2>Costliest go, kick or punt calls</h2>
+    <p class="pc-sub">The Dallas 4th downs where the choice gave up the most win probability against the best option. Games already decided (under 2% or over 98%) are left out.</p>
+    <div class="pc-card pc-tablewrap">
+      <table class="pc-table">
+        <thead><tr><th>Wk</th><th class="l">Opp</th><th class="l">Qtr</th><th class="l">Situation</th><th class="l">Score</th><th class="l">Call</th><th class="l">Model</th><th>Go</th><th>Kick</th><th>Punt</th><th>Win prob. lost</th></tr></thead>
+        <tbody data-draw="decisions_tbody"></tbody>
       </table>
     </div>
   </section>
@@ -240,6 +266,7 @@ footer a { color: inherit; }
     <summary>How the grade works</summary>
     <p>Expected points come from five models trained on every 1st to 3rd down run and pass from 2018 to 2025, one per call type: run under center, run from shotgun, pass under center, pass from shotgun, and QB sneak on 2 yards or less. Each knows down, distance, field position, score, clock, timeouts and both teams' rolling form over their previous 10 games. Call value is the chosen call's expected EPA minus the average across calls, centered so the league's average call this season is zero. EPA cost is the gap between the model's best call and the one made.</p>
     <p>Tested out of sample (trained through 2024, scored on 2025 and 2026), the calls the model preferred did better in real results, and its 1st-and-10 run vs pass gap matched what actually happened. Known soft spots: it overrates passes on 2nd and 3rd and short, and it is a little high on under-center passes, so treat a single snap as a flag to rewatch, not a verdict. A game's call value is small next to its execution, so one week is mostly noise. The season trend is the signal.</p>
+    <p>Go, kick or punt: for every 4th down, Dallas's win probability is worked out three ways. Going for it uses the chance of converting from that distance and spot (every 4th-down try since 2019) and the typical gain when it works. Kicking uses the make rate by distance since 2022, a kickoff after a make (the median start under the current kickoff rules) and the spot of the kick after a miss. Punting uses where opponents start after punts from that spot since 2022. Win probability comes from a model fit to match nflverse's (average error under a point). The model is more aggressive than most coaches, so a call under a point apart is treated as a toss-up.</p>
     <p>The 4th-and-short grade compares sneak, run and pass by formation using conversion models and win probability after the play, with a small adjustment for ball spot on 4th and 1 from 2017 tracking data. It grades the choice of call, not the play design, the personnel or the read. 2026 personnel data is not public yet. Data: nflverse play-by-play and FTN charting.</p>
   </details>
 
@@ -252,7 +279,7 @@ window.pc = window.pc || {};
 pc.ord = (n) => { n = Math.round(+n); const s = ['th','st','nd','rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
 pc.fmt = {
   epa: d3.format('+.3f'), epa1: d3.format('+.1f'), pts: (v) => d3.format('+.1f')(v) + ' pts', pts1: (v) => d3.format('.1f')(v) + ' pts',
-  pct: d3.format('.0%')
+  pct: d3.format('.0%'), int: d3.format('d')
 };
 pc.dal = () => { const r = dash.data('season'); return r.status === 'ok' ? r.data.find((d) => d.posteam === 'DAL') : null; };
 pc.weeks = () => { const r = dash.data('dallas_weeks'); return r.status === 'ok' ? r.data.slice().sort((a, b) => a.week - b.week) : []; };
@@ -374,6 +401,40 @@ pc.cvRows = (el, rows, sel, W) => {
     .attr('text-anchor', (d) => (+d.call_value >= 0 ? 'start' : 'end'))
     .attr('x', (d) => (+d.call_value >= 0 ? x(+d.call_value) + 4 : x(+d.call_value) - 4)).text((d) => pc.ord(d.call_value_rank));
 };
+
+/* go / kick / punt */
+pc.wpc = (v) => (v == null ? '—' : d3.format('.1f')(100 * v) + '%');
+pc.decRow = (tr, d, best) => {
+  ['wp_go', 'wp_kick', 'wp_punt'].forEach((k, i) => { const td = pc.cell(tr, pc.wpc(d[k])); if (['Go', 'Kick', 'Punt'][i] === best) td.style.fontWeight = 600; });
+};
+dash.draw('game_decisions', (el) => {
+  const r = dash.data('dallas_decisions'); el.replaceChildren();
+  if (r.status !== 'ok') { pc.emptyRow(el, r.status === 'error' ? 'Could not load 4th downs.' : '—', 9); return; }
+  const rows = r.data.filter((d) => +d.week === pc.selWeek());
+  if (!rows.length) { pc.emptyRow(el, 'No 4th downs in this game.', 9); return; }
+  rows.forEach((d) => {
+    const tr = document.createElement('tr');
+    pc.cell(tr, 'Q' + d.qtr + ' ' + d.time, 'l'); pc.cell(tr, d.situation_text, 'l'); pc.cell(tr, d.score, 'l'); pc.cell(tr, d.choice, 'l');
+    pc.cell(tr, d.verdict === 'Agree' ? 'Same' : (d.verdict === 'Game decided' ? 'Decided' : d.best), 'l');
+    pc.decRow(tr, d, d.best);
+    const lost = d.verdict === 'Against' ? d3.format('.1f')(+d.cost) + ' pts' : (d.verdict === 'Toss-up' ? 'Toss-up' : '—');
+    pc.cell(tr, lost, d.verdict === 'Against' ? 'bad' : '');
+    el.appendChild(tr);
+  });
+});
+dash.draw('decisions_tbody', (el) => {
+  const r = dash.data('dallas_decisions'); el.replaceChildren();
+  if (r.status !== 'ok') { pc.emptyRow(el, r.status === 'error' ? 'Could not load 4th downs.' : '—', 11); return; }
+  const rows = r.data.filter((d) => d.verdict === 'Against').sort((a, b) => b.cost - a.cost).slice(0, 10);
+  if (!rows.length) { pc.emptyRow(el, 'No 4th downs against the model yet.', 11); return; }
+  rows.forEach((d) => {
+    const tr = document.createElement('tr'); tr.className = 'click'; tr.onclick = () => pc.pick(d.week);
+    pc.cell(tr, d.week); pc.cell(tr, d.defteam, 'l'); pc.cell(tr, 'Q' + d.qtr + ' ' + d.time, 'l'); pc.cell(tr, d.situation_text, 'l'); pc.cell(tr, d.score, 'l');
+    pc.cell(tr, d.choice, 'l'); pc.cell(tr, d.best, 'l'); pc.decRow(tr, d, d.best);
+    pc.cell(tr, d3.format('.1f')(+d.cost) + ' pts', 'bad');
+    el.appendChild(tr);
+  });
+});
 
 /* weekly call value bars */
 dash.draw('cv_weeks', (el) => {
@@ -510,7 +571,7 @@ dash.draw('league_scatter', (el) => {
 /* tables */
 dash.draw('weeks_tbody', (el) => {
   const r = dash.data('dallas_weeks'); el.replaceChildren();
-  if (r.status !== 'ok') { pc.emptyRow(el, r.status === 'error' ? 'Could not load the weekly grades.' : '—', 10); return; }
+  if (r.status !== 'ok') { pc.emptyRow(el, r.status === 'error' ? 'Could not load the weekly grades.' : '—', 11); return; }
   const sel = pc.selWeek();
   pc.weeks().forEach((d) => {
     const tr = document.createElement('tr'); tr.className = 'click' + (+d.week === sel ? ' sel' : '');
@@ -522,6 +583,7 @@ dash.draw('weeks_tbody', (el) => {
     pc.cell(tr, d.alternation_gap == null ? '—' : d3.format('+.1f')(+d.alternation_gap));
     pc.cell(tr, d.series_above_exp == null ? '—' : d3.format('+.1f')(+d.series_above_exp));
     pc.cell(tr, d3.format('.1f')(+d.fourth_short_cost));
+    pc.cell(tr, d.decision_cost == null ? '—' : d3.format('.1f')(+d.decision_cost), +d.decision_cost >= 2 ? 'bad' : '');
     el.appendChild(tr);
   });
 });

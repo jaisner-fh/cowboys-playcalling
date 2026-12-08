@@ -23,7 +23,8 @@ Other measures on the page:
 
 - Sets of downs vs expected: share of 1st downs that became a new 1st down or TD, against a model of what was expected for the spot.
 - Run-pass switching: pass rate over expected after a pass, minus after a run, in neutral situations. Further below zero means the next call flips more often, which makes it more predictable.
-- 4th and short: win probability given up vs the best choice of sneak, run or pass by formation on 4th and 1 or 2, with a small ball-spot adjustment from 2017 tracking data.
+- Go, kick or punt: every 4th down graded by win probability. Going for it uses the conversion rate for that distance and spot plus the typical gain; kicking uses the make rate by distance, a kickoff after a make and the spot of the kick after a miss; punting uses where opponents start after punts from that spot. Calls under a point apart count as toss-ups.
+- 4th and short play call: win probability given up vs the best choice of sneak, run or pass by formation on 4th and 1 or 2, with a small ball-spot adjustment from 2017 tracking data.
 
 Tested out of sample (trained through 2024, scored on 2025 and 2026), calls the model preferred did better in real results. Known soft spots: it overrates passes on 2nd and 3rd and short, and it is a little high on under-center passes. Treat one snap as a flag to rewatch, not a verdict. One game's call value is small next to its execution. The season trend is the signal.
 
@@ -55,6 +56,7 @@ cd docs && python -m http.server 8000   # then open http://localhost:8000
 | `pipeline/build_snaps.py` | Every 1st to 3rd down run and pass since 2018, with call type and each team's rolling form |
 | `pipeline/call_value.py` | The five call models and the situation model. Scores every snap of the current season |
 | `pipeline/build_fourth.py`, `fourth_model.py`, `grade_fourth.py` | The 4th-and-short play-choice grade |
+| `pipeline/fourth_decisions.py` | The go, kick or punt grade for every 4th down |
 | `pipeline/grades.py` | Rolls snaps up to team-game and season grades with ranks |
 | `pipeline/export_site.py` | Writes the JSON files the page reads into `docs/data/` |
 | `docs/index.html` | The page |

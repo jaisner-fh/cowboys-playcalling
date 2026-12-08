@@ -1,7 +1,7 @@
 """Write the site's data files from the weekly grades.
-Args: scored.parquet  grades_dir(grades.py output)  fourth.parquet  site_data_dir"""
+Args: scored.parquet  grades_dir(grades.py output)  fourth.parquet  site_data_dir  decisions.parquet"""
 import sys, os, json, datetime as dt, pandas as pd, numpy as np
-SC, OUT, FOURTH, DATA = sys.argv[1:5]
+SC, OUT, FOURTH, DATA, DEC = sys.argv[1:6]
 TEAM = 'DAL'
 os.makedirs(DATA, exist_ok=True)
 LAB = {'run_uc': 'Run, under center', 'run_gun': 'Run, shotgun', 'pass_uc': 'Pass, under center', 'pass_gun': 'Pass, shotgun', 'sneak': 'QB sneak'}
@@ -11,6 +11,15 @@ def dump(name, rows):
 def score_text(s):
     s = int(s); return f'Up {s}' if s > 0 else (f'Down {-s}' if s < 0 else 'Tied')
 tg = pd.read_csv(f'{OUT}/team_games.csv'); st = pd.read_csv(f'{OUT}/season_to_date.csv'); ds = pd.read_csv(f'{OUT}/dallas_snaps.csv')
+# go / kick / punt decisions
+dec = pd.read_parquet(DEC)
+live = dec[~dec.decided]
+dteam = live.groupby('posteam').agg(decisions=('cost', 'size'), decision_cost=('cost', 'sum'), decision_misses=('cost', lambda c: int((c >= 1).sum()))).reset_index()
+dteam['decision_cost_rank'] = dteam.decision_cost.rank(method='min').astype(int)
+dgame = live.groupby(['posteam', 'week']).agg(decision_cost=('cost', 'sum'), decision_misses=('cost', lambda c: int((c >= 1).sum()))).reset_index()
+st = st.merge(dteam, on='posteam', how='left')
+tg = tg.merge(dgame, on=['posteam', 'week'], how='left')
+tg[['decision_cost', 'decision_misses']] = tg[['decision_cost', 'decision_misses']].fillna(0)
 # season to date, every team
 dump('season', st)
 # Dallas game by game
@@ -18,7 +27,7 @@ dw = tg[tg.posteam == TEAM].sort_values('week').copy()
 dw['game'] = 'W' + dw.week.astype(str) + ' ' + dw.defteam
 dump('dallas_weeks', dw[['week','game','defteam','plays','epa_per_play','situation','call_value','call_value_total','execution','early_pass_rate',
                          'first10_pass_rate','alternation_gap','series_above_exp','fourth_short_tries','fourth_short_cost','matched_best',
-                         'call_value_rank','execution_rank','epa_per_play_rank','series_above_exp_rank','alternation_gap_rank','teams_that_week']])
+                         'call_value_rank','execution_rank','epa_per_play_rank','series_above_exp_rank','alternation_gap_rank','teams_that_week','decision_cost','decision_misses']])
 # the down-to-down pattern, neutral situations
 sc = pd.read_parquet(SC).sort_values(['game_id','play_id'])
 sc['call_value'] -= sc.call_value.mean()
@@ -54,6 +63,15 @@ f['situation_text'] = f.apply(lambda r: f"4th & {int(r.ydstogo)} at {'own' if r.
 f['score'] = f.score_differential.map(score_text)
 f['call_label'] = f.call5.map(LAB); f['best_label'] = f.best.map(LAB)
 dump('dallas_fourth', f[['week','defteam','qtr','situation_text','score','call_label','best_label','conv','lost']])
+# every Dallas 4th down: go, kick or punt
+dd = dec[dec.posteam == TEAM].sort_values(['week', 'game_seconds_remaining'], ascending=[True, False]).copy()
+def spot(yl):
+    yl = int(yl); return 'midfield' if yl == 50 else (f'own {100 - yl}' if yl > 50 else f'opp {yl}')
+dd['situation_text'] = [f"4th & {'goal' if g == 1 else int(t)} at {spot(y)}" for g, t, y in zip(dd.goal_to_go, dd.ydstogo, dd.yardline_100)]
+dd['score'] = dd.score_differential.map(score_text)
+dd['verdict'] = np.where(dd.decided, 'Game decided', np.where(dd.choice == dd.best, 'Agree', np.where(dd.cost < 1, 'Toss-up', 'Against')))
+dd['play'] = dd.desc.str.slice(0, 140)
+dump('dallas_decisions', dd[['week','defteam','qtr','time','situation_text','score','choice','best','p_convert','p_fg','wp_go','wp_kick','wp_punt','cost','margin','verdict','play']])
 latest = dw.iloc[-1]
 json.dump({'built': dt.datetime.now(dt.timezone.utc).isoformat(timespec='minutes'), 'season': int(tg.season.max()),
            'league_through_week': int(tg.week.max()), 'latest_week': int(latest.week), 'latest_game': latest.game},
