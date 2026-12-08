@@ -23,6 +23,7 @@ Other measures on the page:
 
 - Sets of downs vs expected: share of 1st downs that became a new 1st down or TD, against a model of what was expected for the spot.
 - Run-pass switching: pass rate over expected after a pass, minus after a run, in neutral situations. Further below zero means the next call flips more often, which makes it more predictable.
+- First down: pass rate vs expected (nflverse pass probability for the same spot; scrambles count as pass calls), run and pass results, and call value split into 1st down vs 2nd and 3rd down, so a good later-down grade can't hide a bad first down.
 - Go, kick or punt: every 4th down graded by win probability. Going for it uses the conversion rate for that distance and spot plus the typical gain; kicking uses the make rate by distance, a kickoff after a make and the spot of the kick after a miss; punting uses where opponents start after punts from that spot. Calls under a point apart count as toss-ups.
 - 4th and short play call: win probability given up vs the best choice of sneak, run or pass by formation on 4th and 1 or 2, with a small ball-spot adjustment from 2017 tracking data.
 

@@ -20,6 +20,26 @@ dgame = live.groupby(['posteam', 'week']).agg(decision_cost=('cost', 'sum'), dec
 st = st.merge(dteam, on='posteam', how='left')
 tg = tg.merge(dgame, on=['posteam', 'week'], how='left')
 tg[['decision_cost', 'decision_misses']] = tg[['decision_cost', 'decision_misses']].fillna(0)
+# first down: pass rate vs expected (nflverse xpass; scrambles count as pass calls), results, and call value by down
+s1 = pd.read_parquet(SC)
+s1['call_value'] -= s1.call_value.mean()
+def fd_stats(z):
+    f = z[(z.down == 1) & z.xpass.notna()]; r = f[f.isPass == 0]; pz = f[f.isPass == 1]
+    return pd.Series({'fd_plays': len(f), 'fd_pass_rate': f.isPass.mean(), 'fd_xpass': f.xpass.mean(),
+                      'fd_proe': 100 * (f.isPass.mean() - f.xpass.mean()) if len(f) else np.nan,
+                      'fd_runs': len(r), 'fd_run_yds': r.yards_gained.sum(), 'fd_run_epa': r.epa.mean(),
+                      'fd_passes': len(pz), 'fd_pass_yds': pz.yards_gained.sum(), 'fd_pass_epa': pz.epa.mean(),
+                      'cv_first': z[z.down == 1].call_value.mean(), 'cv_later': z[z.down.isin([2, 3])].call_value.mean()})
+fg_ = s1.groupby(['posteam', 'week']).apply(fd_stats, include_groups=False).reset_index()
+fg_['fd_proe_rank'] = fg_.groupby('week').fd_proe.rank(method='min').astype(int)          # 1 = most run-heavy that week
+fg_['cv_first_rank'] = fg_.groupby('week').cv_first.rank(ascending=False, method='min').astype(int)
+fg_['cv_later_rank'] = fg_.groupby('week').cv_later.rank(ascending=False, method='min').astype(int)
+fs_ = s1.groupby('posteam').apply(fd_stats, include_groups=False).reset_index()
+fs_['fd_proe_rank'] = fs_.fd_proe.rank(method='min').astype(int)
+fs_['cv_first_rank'] = fs_.cv_first.rank(ascending=False, method='min').astype(int)
+fs_['cv_later_rank'] = fs_.cv_later.rank(ascending=False, method='min').astype(int)
+tg = tg.merge(fg_, on=['posteam', 'week'], how='left')
+st = st.merge(fs_, on='posteam', how='left')
 # season to date, every team
 dump('season', st)
 # Dallas game by game
@@ -27,7 +47,9 @@ dw = tg[tg.posteam == TEAM].sort_values('week').copy()
 dw['game'] = 'W' + dw.week.astype(str) + ' ' + dw.defteam
 dump('dallas_weeks', dw[['week','game','defteam','plays','epa_per_play','situation','call_value','call_value_total','execution','early_pass_rate',
                          'first10_pass_rate','alternation_gap','series_above_exp','fourth_short_tries','fourth_short_cost','matched_best',
-                         'call_value_rank','execution_rank','epa_per_play_rank','series_above_exp_rank','alternation_gap_rank','teams_that_week','decision_cost','decision_misses']])
+                         'call_value_rank','execution_rank','epa_per_play_rank','series_above_exp_rank','alternation_gap_rank','teams_that_week','decision_cost','decision_misses',
+                         'fd_plays','fd_pass_rate','fd_xpass','fd_proe','fd_runs','fd_run_yds','fd_run_epa','fd_passes','fd_pass_yds','fd_pass_epa',
+                         'cv_first','cv_later','fd_proe_rank','cv_first_rank','cv_later_rank']])
 # the down-to-down pattern, neutral situations
 sc = pd.read_parquet(SC).sort_values(['game_id','play_id'])
 sc['call_value'] -= sc.call_value.mean()
