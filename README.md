@@ -1,0 +1,66 @@
+# Cowboys Play-Calling Grade
+
+A weekly grade of Brian Schottenheimer's play calling in Dallas. Every run and pass on 1st to 3rd down is split into three parts: the situation, the call, and the execution. The site shows where Dallas ranks on each, game by game, plus the run-on-first, pass-on-second pattern and the costliest calls of the season.
+
+The page lives in `docs/` and is served by GitHub Pages. A GitHub Action re-grades the season every Tuesday and commits the new numbers, so the page updates itself and the history builds up in the repo.
+
+## How the grade works
+
+Expected points come from five models trained on every 1st to 3rd down run and pass from 2018 to 2025, one per call type: run under center, run from shotgun, pass under center, pass from shotgun, and QB sneak (2 yards or less). Each one knows down, distance, field position, score, clock, timeouts and both teams' rolling form over their previous 10 games.
+
+For every snap:
+
+| Piece | What it means |
+| --- | --- |
+| Situation | What the average call is worth in that spot |
+| Call value | What the call actually made was expected to add over the average call (league average this season = 0) |
+| Execution | What the play gained beyond what the call was expected to gain |
+| EPA cost | The gap between the model's best call and the one made |
+
+Situation + call value + execution adds up to the snap's actual EPA.
+
+Other measures on the page:
+
+- Sets of downs vs expected: share of 1st downs that became a new 1st down or TD, against a model of what was expected for the spot.
+- Run-pass switching: pass rate over expected after a pass, minus after a run, in neutral situations. Further below zero means the next call flips more often, which makes it more predictable.
+- 4th and short: win probability given up vs the best choice of sneak, run or pass by formation on 4th and 1 or 2, with a small ball-spot adjustment from 2017 tracking data.
+
+Tested out of sample (trained through 2024, scored on 2025 and 2026), calls the model preferred did better in real results. Known soft spots: it overrates passes on 2nd and 3rd and short, and it is a little high on under-center passes. Treat one snap as a flag to rewatch, not a verdict. One game's call value is small next to its execution. The season trend is the signal.
+
+It grades the choice of call, not the design, the personnel or the read.
+
+## Setup (one time)
+
+1. Create a new repository on GitHub (public, so Pages is free) and upload everything in this folder. Keep the `.github` folder.
+2. Settings > Pages: Source "Deploy from a branch", branch `main`, folder `/docs`. Save. The link shows up there in a minute or two. That's the link to send.
+3. Settings > Actions > General > Workflow permissions: "Read and write permissions". Save.
+4. Actions tab > Weekly grade > Run workflow, to make sure it runs end to end. It takes a few minutes the first time while it downloads past seasons.
+
+After that it runs on its own every Tuesday at 11:30 AM Central, with a retry Wednesday.
+
+## Run it yourself
+
+```
+pip install -r requirements.txt
+bash run_weekly.sh
+cd docs && python -m http.server 8000   # then open http://localhost:8000
+```
+
+## Files
+
+| File | Does |
+| --- | --- |
+| `run_weekly.sh` | Runs every step below in order |
+| `pipeline/fetch_data.py` | Downloads nflverse play-by-play, participation and FTN charting. Past seasons are cached, the current season is always refreshed |
+| `pipeline/build_snaps.py` | Every 1st to 3rd down run and pass since 2018, with call type and each team's rolling form |
+| `pipeline/call_value.py` | The five call models and the situation model. Scores every snap of the current season |
+| `pipeline/build_fourth.py`, `fourth_model.py`, `grade_fourth.py` | The 4th-and-short play-choice grade |
+| `pipeline/grades.py` | Rolls snaps up to team-game and season grades with ranks |
+| `pipeline/export_site.py` | Writes the JSON files the page reads into `docs/data/` |
+| `docs/index.html` | The page |
+
+## Next season
+
+Before Week 1 of 2027: change `SEASON` in `run_weekly.sh` and the year ranges in `build_snaps.py`, `build_fourth.py` and `call_value.py` (train through 2026, score 2027), run `call_value.py` in `test` mode on the season just finished to reset the calibration offsets at the top of the scoring step, and bump the cache key in the workflow.
+
+Data: [nflverse](https://github.com/nflverse/nflverse-data).

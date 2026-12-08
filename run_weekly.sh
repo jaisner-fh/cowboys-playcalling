@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Full weekly run: download data, re-grade the season, write the site's data files.
+set -euo pipefail
+cd "$(dirname "$0")"
+SEASON=2026
+DATA=${DATA_DIR:-data}; WORK=${WORK_DIR:-work}
+mkdir -p "$DATA" "$WORK/grades"
+P=pipeline
+python $P/fetch_data.py "$DATA" $SEASON
+echo "== snaps";        python $P/build_snaps.py "$DATA" "$DATA" "$WORK/snaps.parquet"
+echo "== call value";   python $P/call_value.py "$WORK/snaps.parquet" full "$WORK/scored.parquet"
+echo "== 4th & short";  python $P/build_fourth.py "$DATA" "$WORK/fourth_snaps.parquet" > "$WORK/log_fourth_build.txt"
+python $P/fourth_model.py "$WORK/fourth_snaps.parquet" "$WORK/fourth_model.parquet" > "$WORK/log_fourth_model.txt"
+python $P/grade_fourth.py "$WORK/fourth_model.parquet" "$WORK/fourth.parquet" > "$WORK/log_fourth_grade.txt"
+echo "== grades";       python $P/grades.py "$WORK/snaps.parquet" "$WORK/scored.parquet" "$WORK/fourth.parquet" "$WORK/grades" > "$WORK/log_grades.txt"
+echo "== site";         python $P/export_site.py "$WORK/scored.parquet" "$WORK/grades" "$WORK/fourth.parquet" docs/data
