@@ -3,7 +3,7 @@
 (function () {
   const store = {}, calcs = {}, draws = {}, listeners = [];
   let params = {};
-  const FILES = ['meta', 'season', 'dallas_weeks', 'pattern', 'by_down', 'costly_calls', 'dallas_snaps', 'dallas_fourth', 'dallas_decisions'];
+  const FILES = ['meta', 'season', 'dallas_weeks', 'pattern', 'by_down', 'costly_calls', 'dallas_snaps', 'dallas_fourth', 'dallas_decisions', 'run_by_down'];
   FILES.forEach((f) => { store[f] = { status: 'loading', data: [] }; });
 
   function runAll() {

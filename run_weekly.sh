@@ -14,4 +14,4 @@ python $P/fourth_model.py "$WORK/fourth_snaps.parquet" "$WORK/fourth_model.parqu
 python $P/grade_fourth.py "$WORK/fourth_model.parquet" "$WORK/fourth.parquet" > "$WORK/log_fourth_grade.txt"
 echo "== go/kick/punt"; python $P/fourth_decisions.py "$DATA" "$WORK/decisions.parquet" $SEASON > "$WORK/log_decisions.txt"
 echo "== grades";       python $P/grades.py "$WORK/snaps.parquet" "$WORK/scored.parquet" "$WORK/fourth.parquet" "$WORK/grades" > "$WORK/log_grades.txt"
-echo "== site";         python $P/export_site.py "$WORK/scored.parquet" "$WORK/grades" "$WORK/fourth.parquet" docs/data "$WORK/decisions.parquet"
+echo "== site";         python $P/export_site.py "$WORK/scored.parquet" "$WORK/grades" "$WORK/fourth.parquet" docs/data "$WORK/decisions.parquet" "$DATA"

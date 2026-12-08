@@ -241,6 +241,21 @@ footer a { color: inherit; }
     </div>
   </section>
 
+  <section class="pc-sec" id="run-game">
+    <div class="pc-game-head" style="margin-bottom:4px">
+      <h2 style="font-family:inherit;font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium)">Run game by down</h2>
+      <select class="dash-select" data-draw="rbd_pick" aria-label="Time span"></select>
+    </div>
+    <p class="pc-sub">Designed runs only (no scrambles or kneels), regular season. Ranks are out of 32, with 1st the best rush EPA, the most runs and the highest run share. The last column is Dallas's pass EPA in the same spots, for comparison. Red zone is inside the opponent's 20.</p>
+    <div class="pc-card pc-tablewrap">
+      <table class="pc-table">
+        <thead><tr><th class="l">Situation</th><th>Dallas runs</th><th>Run share</th><th>Dallas rush EPA</th><th>Success rate</th><th>League rush EPA</th><th>League success</th><th>Dallas pass EPA</th></tr></thead>
+        <tbody data-draw="rbd_tbody"></tbody>
+      </table>
+    </div>
+    <p class="pc-sub" style="margin-top:8px" data-draw="rbd_note"></p>
+  </section>
+
   <section class="pc-sec" id="league">
     <h2>Calls vs players, every offense</h2>
     <p class="pc-sub">Season to date. Right is better play calling, up is better execution. Dashed lines are the league averages. Point at a dot for any team without a label.</p>
@@ -424,6 +439,39 @@ pc.cvRows = (el, rows, sel, W) => {
     .attr('text-anchor', (d) => (+d.call_value >= 0 ? 'start' : 'end'))
     .attr('x', (d) => (+d.call_value >= 0 ? x(+d.call_value) + 4 : x(+d.call_value) - 4)).text((d) => pc.ord(d.call_value_rank));
 };
+
+/* run game by down */
+pc.rbdSpan = 'season';
+dash.draw('rbd_pick', (sel) => {
+  const m = dash.data('meta'); const yr = m.status === 'ok' ? m.data.season : null;
+  sel.replaceChildren(new Option(yr ? yr + ' season' : 'This season', 'season'), new Option(yr ? (yr - 1) + ' and ' + yr : 'Last two seasons', 'two'));
+  sel.value = pc.rbdSpan;
+  sel.onchange = () => { pc.rbdSpan = sel.value; dash.draw('rbd_tbody'); dash.draw('rbd_note'); };
+});
+dash.draw('rbd_tbody', (el) => {
+  const r = dash.data('run_by_down'); el.replaceChildren();
+  if (r.status !== 'ok') { pc.emptyRow(el, r.status === 'error' ? 'Could not load the run game.' : '—', 8); return; }
+  r.data.filter((d) => d.span === pc.rbdSpan).sort((a, b) => a.order - b.order).forEach((d) => {
+    const tr = document.createElement('tr');
+    pc.cell(tr, d.slot, 'l');
+    pc.cell(tr, d.dal_runs + ' (' + pc.ord(d.dal_runs_rank) + ')');
+    pc.cell(tr, pc.fmt.pct(+d.dal_run_share) + ' (' + pc.ord(d.dal_run_share_rank) + ')');
+    pc.cell(tr, d3.format('+.3f')(+d.dal_rush_epa) + ' (' + pc.ord(d.dal_rush_epa_rank) + ')', +d.dal_rush_epa_rank <= 8 ? 'good' : (+d.dal_rush_epa_rank >= 25 ? 'bad' : ''));
+    pc.cell(tr, pc.fmt.pct(+d.dal_rush_sr));
+    pc.cell(tr, d3.format('+.3f')(+d.lg_rush_epa));
+    pc.cell(tr, pc.fmt.pct(+d.lg_rush_sr));
+    pc.cell(tr, d3.format('+.3f')(+d.dal_pass_epa));
+    el.appendChild(tr);
+  });
+});
+dash.draw('rbd_note', (el) => {
+  const r = dash.data('run_by_down'); if (r.status !== 'ok') { el.textContent = ''; return; }
+  const f = r.data.find((d) => d.span === pc.rbdSpan && d.order === 0), s2 = r.data.find((d) => d.span === pc.rbdSpan && d.order === 1);
+  if (!f || !s2) { el.textContent = ''; return; }
+  const gap = +f.dal_pass_epa - +f.dal_rush_epa, lgap = +f.lg_pass_epa - +f.lg_rush_epa;
+  el.textContent = `On 1st down Dallas's passes have gained ${d3.format('.2f')(gap)} EPA more per play than its runs (league gap ${d3.format('.2f')(lgap)}). `
+    + `On 2nd down its runs rank ${pc.ord(s2.dal_rush_epa_rank)} in the league.`;
+});
 
 /* first down */
 dash.draw('fd_summary', (el) => {

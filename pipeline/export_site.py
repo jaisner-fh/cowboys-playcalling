@@ -1,7 +1,7 @@
 """Write the site's data files from the weekly grades.
-Args: scored.parquet  grades_dir(grades.py output)  fourth.parquet  site_data_dir  decisions.parquet"""
+Args: scored.parquet  grades_dir(grades.py output)  fourth.parquet  site_data_dir  decisions.parquet  data_dir"""
 import sys, os, json, datetime as dt, pandas as pd, numpy as np
-SC, OUT, FOURTH, DATA, DEC = sys.argv[1:6]
+SC, OUT, FOURTH, DATA, DEC, RAW = sys.argv[1:7]
 TEAM = 'DAL'
 os.makedirs(DATA, exist_ok=True)
 LAB = {'run_uc': 'Run, under center', 'run_gun': 'Run, shotgun', 'pass_uc': 'Pass, under center', 'pass_gun': 'Pass, shotgun', 'sneak': 'QB sneak'}
@@ -94,6 +94,28 @@ dd['score'] = dd.score_differential.map(score_text)
 dd['verdict'] = np.where(dd.decided, 'Game decided', np.where(dd.choice == dd.best, 'Agree', np.where(dd.cost < 1, 'Toss-up', 'Against')))
 dd['play'] = dd.desc.str.slice(0, 140)
 dump('dallas_decisions', dd[['week','defteam','qtr','time','situation_text','score','choice','best','p_convert','p_fg','wp_go','wp_kick','wp_punt','cost','margin','verdict','play']])
+# run game by down: designed runs (no scrambles or kneels), regular season, this season and since the start of last season
+season_now = int(tg.season.max())
+pcols = ['season','season_type','posteam','down','yardline_100','play_type','qb_scramble','qb_kneel','epa','success']
+raw = pd.concat([pd.read_parquet(f'{RAW}/pbp{y}.parquet', columns=pcols) for y in (season_now - 1, season_now)], ignore_index=True)
+raw = raw[(raw.season_type == 'REG') & raw.down.isin([1, 2, 3]) & raw.epa.notna() & raw.play_type.isin(['run', 'pass']) & (raw.qb_kneel != 1)]
+raw['run'] = (raw.play_type == 'run') & (raw.qb_scramble != 1)
+slots = [('1st down', lambda z: z.down == 1), ('2nd down', lambda z: z.down == 2), ('3rd down', lambda z: z.down == 3),
+         ('1st down, red zone', lambda z: (z.down == 1) & (z.yardline_100 <= 20)), ('1st down, outside the red zone', lambda z: (z.down == 1) & (z.yardline_100 > 20))]
+rows = []
+for span, z0 in [('season', raw[raw.season == season_now]), ('two', raw)]:
+    for order, (slot, cond) in enumerate(slots):
+        z = z0[cond(z0)]; r = z[z.run]; ps = z[~z.run]
+        t = r.groupby('posteam').agg(n=('epa', 'size'), epa=('epa', 'mean'), sr=('success', 'mean'))
+        t['epa_rank'] = t.epa.rank(ascending=False, method='min'); t['n_rank'] = t.n.rank(ascending=False, method='min')
+        t['share'] = r.groupby('posteam').size() / z.groupby('posteam').size()
+        t['share_rank'] = t.share.rank(ascending=False, method='min')
+        d = t.loc[TEAM]
+        rows.append({'span': span, 'order': order, 'slot': slot, 'dal_runs': int(d.n), 'dal_runs_rank': int(d.n_rank), 'dal_run_share': d.share,
+                     'dal_run_share_rank': int(d.share_rank), 'dal_rush_epa': d.epa, 'dal_rush_epa_rank': int(d.epa_rank), 'dal_rush_sr': d.sr,
+                     'lg_rush_epa': r.epa.mean(), 'lg_rush_sr': r.success.mean(), 'lg_run_share': len(r) / len(z),
+                     'dal_pass_epa': ps[ps.posteam == TEAM].epa.mean(), 'lg_pass_epa': ps.epa.mean()})
+dump('run_by_down', rows)
 latest = dw.iloc[-1]
 json.dump({'built': dt.datetime.now(dt.timezone.utc).isoformat(timespec='minutes'), 'season': int(tg.season.max()),
            'league_through_week': int(tg.week.max()), 'latest_week': int(latest.week), 'latest_game': latest.game},
