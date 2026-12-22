@@ -1,6 +1,6 @@
-# Cowboys Play-Calling Grade
+# NFL Play-Calling Grades
 
-A weekly grade of Brian Schottenheimer's play calling in Dallas. Every run and pass on 1st to 3rd down is split into three parts: the situation, the call, and the execution. The site shows where Dallas ranks on each, game by game, plus the run-on-first, pass-on-second pattern and the costliest calls of the season.
+A weekly grade of every NFL team's play calling, built first for Brian Schottenheimer's offense in Dallas. Every run and pass on 1st to 3rd down is split into three parts: the situation, the call, and the execution. The site shows where each team ranks, game by game, plus the run-on-first, pass-on-second pattern and the costliest calls of the season.
 
 The page lives in `docs/` and is served by GitHub Pages. A GitHub Action re-grades the season every Tuesday and commits the new numbers, so the page updates itself and the history builds up in the repo.
 
@@ -24,7 +24,7 @@ Other measures on the page:
 - Sets of downs vs expected: share of 1st downs that became a new 1st down or TD, against a model of what was expected for the spot.
 - Run-pass switching: pass rate over expected after a pass, minus after a run, in neutral situations. Further below zero means the next call flips more often, which makes it more predictable.
 - First down: pass rate vs expected (nflverse pass probability for the same spot; scrambles count as pass calls), run and pass results, and call value split into 1st down vs 2nd and 3rd down, so a good later-down grade can't hide a bad first down.
-- Run game by down: rush EPA and success rate on 1st, 2nd and 3rd down and on 1st down in and outside the red zone, Dallas vs the league with ranks, this season or the last two.
+- Run game by down: rush EPA and success rate on 1st, 2nd and 3rd down and on 1st down in and outside the red zone, the team vs the league with ranks, this season or the last two.
 - Go, kick or punt: every 4th down graded by win probability. Going for it uses the conversion rate for that distance and spot plus the typical gain; kicking uses the make rate by distance, a kickoff after a make and the spot of the kick after a miss; punting uses where opponents start after punts from that spot. Calls under a point apart count as toss-ups.
 - 4th and short play call: win probability given up vs the best choice of sneak, run or pass by formation on 4th and 1 or 2, with a small ball-spot adjustment from 2017 tracking data.
 
@@ -32,13 +32,17 @@ Tested out of sample (trained through 2024, scored on 2025 and 2026), calls the 
 
 It grades the choice of call, not the design, the personnel or the read.
 
+## Picking a team
+
+The pages open on Dallas. The menu at the top switches to any team, and the link carries the choice, so `index.html?team=PHI` opens the Eagles and `defense.html?team=PHI` their defense. Each team's numbers are in one file, `docs/data/teams/<TEAM>.json`. League-wide numbers are in `season.json` and `def_season.json`.
+
 ## Defense page
 
 `docs/defense.html` is a report card for the defense: EPA allowed against what an average defense would allow in the same spots against the same offenses, blitz, rush and box tendencies, and results by play-caller. Lower is better on that page.
 
 It has no call grade. Models of the blitz, rush and box choice were tested out of sample (train 2022-24, score 2025-26) and predicted results slightly worse than ignoring the choice, so the page grades results and only describes tendencies.
 
-If the defensive play-caller changes, update `CALLERS` at the top of `pipeline/defense.py`.
+Defensive play-callers are listed in `CALLERS` at the top of `pipeline/defense.py`. Update it when one changes. A team that isn't listed gets every section except the play-caller comparison.
 
 ## Scores page
 
@@ -78,6 +82,7 @@ cd docs && python -m http.server 8000   # then open http://localhost:8000
 | `pipeline/defense.py` | The defensive report card and its data files |
 | `pipeline/scores.py` | Projected scores, team ratings and the running record |
 | `docs/index.html`, `docs/defense.html`, `docs/scores.html` | The pages |
+| `docs/teams.js` | Team names and the team menu |
 
 ## Next season
 

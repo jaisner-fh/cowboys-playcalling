@@ -1,14 +1,15 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-title="{Nick} Play-Calling Grade">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cowboys Play-Calling Grade</title>
-<meta name="description" content="A weekly grade of the Dallas Cowboys' play calling: what the calls added, what the players added, and the run-pass patterns behind it.">
+<title>NFL Play-Calling Grades</title>
+<meta name="description" content="A weekly grade of every NFL team's play calling: what the calls added, what the players added, and the run-pass patterns behind it.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="teams.js"></script>
 <script src="dash-lite.js"></script>
 <style>
 :root {
@@ -99,21 +100,24 @@ footer a { color: inherit; }
 .pc-nav { display: flex; gap: 8px; margin: 0 0 var(--cds-gap-lg); }
 .pc-nav a { color: var(--color-fg-muted); text-decoration: none; font-weight: 600; padding: 8px 14px; border: 1px solid var(--color-border-line); border-radius: 8px; background: var(--color-panel); }
 .pc-nav a[aria-current] { color: var(--c-dal); border-color: var(--c-dal); }
+.pc-top { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; margin: 0 0 var(--cds-gap-lg); }
+.pc-top .pc-nav { margin: 0; }
+.pc-top .dash-select { font-weight: 600; min-height: 40px; max-width: 100%; }
 </style>
 </head>
 <body>
 <div class="wrap">
-<nav class="pc-nav" aria-label="Pages"><a href="index.html" aria-current="page">Offense</a><a href="defense.html">Defense</a><a href="scores.html">Scores</a></nav>
+<div class="pc-top"><nav class="pc-nav" aria-label="Pages"><a href="index.html" aria-current="page">Offense</a><a href="defense.html">Defense</a><a href="scores.html">Scores</a></nav><select class="dash-select" id="team-pick" aria-label="Pick a team"></select></div>
 <div class="pc">
   <header class="pc-head" id="top">
     <p class="pc-kicker">Weekly report card</p>
-    <h1>Cowboys Play-Calling Grade</h1>
-    <p class="pc-lede">Through <b data-draw="latest_game">—</b>, Dallas ranks <b data-draw="rank" data-field="epa_per_play_rank">—</b> in EPA per play and <b data-draw="rank" data-field="call_value_rank">—</b> in play-call value. <span data-draw="lede_pick"></span></p>
-    <p class="pc-sub">Every snap's result is split three ways: the situation (down, distance, field position, score, clock and both teams' recent form), the call (what Dallas's choice of run or pass, shotgun or under center, was expected to add over the league's typical call in that spot), and execution (what the players gained beyond what the call was expected to gain).</p>
+    <h1>{Nick} Play-Calling Grade</h1>
+    <p class="pc-lede">Through <b data-draw="latest_game">—</b>, {team} {ranks} <b data-draw="rank" data-field="epa_per_play_rank">—</b> in EPA per play and <b data-draw="rank" data-field="call_value_rank">—</b> in play-call value. <span data-draw="lede_pick"></span></p>
+    <p class="pc-sub">Every snap's result is split three ways: the situation (down, distance, field position, score, clock and both teams' recent form), the call (what {team's} choice of run or pass, shotgun or under center, was expected to add over the league's typical call in that spot), and execution (what the players gained beyond what the call was expected to gain).</p>
     <p class="pc-stamp" data-draw="stamp">—</p>
   </header>
 
-  <section class="pc-tiles" id="season-tiles" aria-label="Dallas season to date">
+  <section class="pc-tiles" id="season-tiles" aria-label="{Adj} season to date">
     <div class="pc-card pc-tile">
       <p class="lbl">EPA per play, season</p>
       <p class="big" data-draw="kpi" data-fmt="epa" data-field="epa_per_play">—</p>
@@ -204,7 +208,7 @@ footer a { color: inherit; }
         <tbody data-draw="game_decisions"></tbody>
       </table>
     </div>
-    <p class="pc-sub" style="margin-top:6px">Go, Kick and Punt are Dallas's win probability with each choice. Toss-ups (under a point apart) aren't counted against the call.</p>
+    <p class="pc-sub" style="margin-top:6px">Go, Kick and Punt are {team's} win probability with each choice. Toss-ups (under a point apart) aren't counted against the call.</p>
     <h3>Play call on 4th and short</h3>
     <div class="pc-tablewrap">
       <table class="pc-table">
@@ -216,13 +220,13 @@ footer a { color: inherit; }
 
   <section class="pc-sec" id="weekly">
     <h2>Call value by game</h2>
-    <p class="pc-sub">EPA per play added by the calls compared with the league's typical call in the same spots. The label on each bar is Dallas's rank that week. Tap a bar to open that game.</p>
+    <p class="pc-sub">EPA per play added by the calls compared with the league's typical call in the same spots. The label on each bar is {team's} rank that week. Tap a bar to open that game.</p>
     <div class="pc-card"><div class="pc-chart" data-draw="cv_weeks"></div></div>
   </section>
 
   <section class="pc-sec" id="first-down">
     <h2>First-down pass rate vs expected, by game</h2>
-    <p class="pc-sub">Share of 1st downs Dallas threw (scrambles count as pass calls) minus what NFL teams do in the same down, distance, field position, score and clock. Below zero means more runs than expected. The label is the actual pass rate. Tap a bar to open that game.</p>
+    <p class="pc-sub">Share of 1st downs {team} threw (scrambles count as pass calls) minus what NFL teams do in the same down, distance, field position, score and clock. Below zero means more runs than expected. The label is the actual pass rate. Tap a bar to open that game.</p>
     <div class="pc-card"><div class="pc-chart" data-draw="fd_weeks"></div></div>
   </section>
 
@@ -231,7 +235,7 @@ footer a { color: inherit; }
       <h2>Run on first, pass on second</h2>
       <p class="pc-sub">Pass rates in neutral situations (win probability 20 to 80%, outside the last two minutes of each half), same drive, season to date.</p>
       <div class="pc-card">
-        <div class="pc-legend"><span><i class="sw-dal"></i>Dallas</span><span><i class="sw-lg"></i>League</span></div>
+        <div class="pc-legend"><span><i class="sw-dal"></i>{Adj}</span><span><i class="sw-lg"></i>League</span></div>
         <div class="pc-chart" data-draw="pattern_chart"></div>
       </div>
     </div>
@@ -239,7 +243,7 @@ footer a { color: inherit; }
       <h2>Where the calls cost</h2>
       <p class="pc-sub">Call value per play by down and run or pass, season to date. Below zero means the choice gave up expected points against the alternatives.</p>
       <div class="pc-card">
-        <div class="pc-legend"><span><i class="sw-dal"></i>Dallas</span><span><i class="sw-lg"></i>League</span></div>
+        <div class="pc-legend"><span><i class="sw-dal"></i>{Adj}</span><span><i class="sw-lg"></i>League</span></div>
         <div class="pc-chart" data-draw="down_chart"></div>
       </div>
     </div>
@@ -250,10 +254,10 @@ footer a { color: inherit; }
       <h2 style="font-family:inherit;font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium)">Run game by down</h2>
       <select class="dash-select" data-draw="rbd_pick" aria-label="Time span"></select>
     </div>
-    <p class="pc-sub">Designed runs only (no scrambles or kneels), regular season. Ranks are out of 32, with 1st the best rush EPA, the most runs and the highest run share. The last column is Dallas's pass EPA in the same spots, for comparison. Red zone is inside the opponent's 20.</p>
+    <p class="pc-sub">Designed runs only (no scrambles or kneels), regular season. Ranks are out of 32, with 1st the best rush EPA, the most runs and the highest run share. The last column is {team's} pass EPA in the same spots, for comparison. Red zone is inside the opponent's 20.</p>
     <div class="pc-card pc-tablewrap">
       <table class="pc-table">
-        <thead><tr><th class="l">Situation</th><th>Dallas runs</th><th>Run share</th><th>Dallas rush EPA</th><th>Success rate</th><th>League rush EPA</th><th>League success</th><th>Dallas pass EPA</th></tr></thead>
+        <thead><tr><th class="l">Situation</th><th>{Adj} runs</th><th>Run share</th><th>{Adj} rush EPA</th><th>Success rate</th><th>League rush EPA</th><th>League success</th><th>{Adj} pass EPA</th></tr></thead>
         <tbody data-draw="rbd_tbody"></tbody>
       </table>
     </div>
@@ -262,7 +266,7 @@ footer a { color: inherit; }
 
   <section class="pc-sec" id="league">
     <h2>Calls vs players, every offense</h2>
-    <p class="pc-sub">Season to date. Right is better play calling, up is better execution. Dashed lines are the league averages. Point at a dot for any team without a label.</p>
+    <p class="pc-sub">Season to date. Right is better play calling, up is better execution. Dashed lines are the league averages. Point at a dot for any team without a label, or tap it to open that team.</p>
     <div class="pc-card"><div class="pc-chart" data-draw="league_scatter"></div></div>
   </section>
 
@@ -282,7 +286,7 @@ footer a { color: inherit; }
 
   <section class="pc-sec" id="decisions">
     <h2>Costliest go, kick or punt calls</h2>
-    <p class="pc-sub">The Dallas 4th downs where the choice gave up the most win probability against the best option. Games already decided (under 2% or over 98%) are left out.</p>
+    <p class="pc-sub">The {Adj} 4th downs where the choice gave up the most win probability against the best option. Games already decided (under 2% or over 98%) are left out.</p>
     <div class="pc-card pc-tablewrap">
       <table class="pc-table">
         <thead><tr><th>Wk</th><th class="l">Opp</th><th class="l">Qtr</th><th class="l">Situation</th><th class="l">Score</th><th class="l">Call</th><th class="l">Model</th><th>Go</th><th>Kick</th><th>Punt</th><th>Win prob. lost</th></tr></thead>
@@ -306,8 +310,8 @@ footer a { color: inherit; }
     <summary>How the grade works</summary>
     <p>Expected points come from five models trained on every 1st to 3rd down run and pass from 2018 to 2025, one per call type: run under center, run from shotgun, pass under center, pass from shotgun, and QB sneak on 2 yards or less. Each knows down, distance, field position, score, clock, timeouts and both teams' rolling form over their previous 10 games. Call value is the chosen call's expected EPA minus the average across calls, centered so the league's average call this season is zero. EPA cost is the gap between the model's best call and the one made.</p>
     <p>Tested out of sample (trained through 2024, scored on 2025 and 2026), the calls the model preferred did better in real results, and its 1st-and-10 run vs pass gap matched what actually happened. Known soft spots: it overrates passes on 2nd and 3rd and short, and it is a little high on under-center passes, so treat a single snap as a flag to rewatch, not a verdict. A game's call value is small next to its execution, so one week is mostly noise. The season trend is the signal.</p>
-    <p>First down: the expected pass rate is nflverse's pass probability for each snap (down, distance, field position, score, clock), so "vs expected" compares Dallas with what NFL teams usually call in the same spots. QB scrambles count as pass calls, since the play called was a pass. Call value by down splits the same call grade used above, so a good 2nd and 3rd down can't hide a bad 1st down.</p>
-    <p>Go, kick or punt: for every 4th down, Dallas's win probability is worked out three ways. Going for it uses the chance of converting from that distance and spot (every 4th-down try since 2019) and the typical gain when it works. Kicking uses the make rate by distance since 2022, a kickoff after a make (the median start under the current kickoff rules) and the spot of the kick after a miss. Punting uses where opponents start after punts from that spot since 2022. Win probability comes from a model fit to match nflverse's (average error under a point). The model is more aggressive than most coaches, so a call under a point apart is treated as a toss-up.</p>
+    <p>First down: the expected pass rate is nflverse's pass probability for each snap (down, distance, field position, score, clock), so "vs expected" compares {team} with what NFL teams usually call in the same spots. QB scrambles count as pass calls, since the play called was a pass. Call value by down splits the same call grade used above, so a good 2nd and 3rd down can't hide a bad 1st down.</p>
+    <p>Go, kick or punt: for every 4th down, {team's} win probability is worked out three ways. Going for it uses the chance of converting from that distance and spot (every 4th-down try since 2019) and the typical gain when it works. Kicking uses the make rate by distance since 2022, a kickoff after a make (the median start under the current kickoff rules) and the spot of the kick after a miss. Punting uses where opponents start after punts from that spot since 2022. Win probability comes from a model fit to match nflverse's (average error under a point). The model is more aggressive than most coaches, so a call under a point apart is treated as a toss-up.</p>
     <p>The 4th-and-short grade compares sneak, run and pass by formation using conversion models and win probability after the play, with a small adjustment for ball spot on 4th and 1 from 2017 tracking data. It grades the choice of call, not the play design, the personnel or the read. 2026 personnel data is not public yet. Data: nflverse play-by-play and FTN charting.</p>
   </details>
 
@@ -322,8 +326,8 @@ pc.fmt = {
   epa: d3.format('+.3f'), epa1: d3.format('+.1f'), pts: (v) => d3.format('+.1f')(v) + ' pts', pts1: (v) => d3.format('.1f')(v) + ' pts',
   pct: d3.format('.0%'), int: d3.format('d')
 };
-pc.dal = () => { const r = dash.data('season'); return r.status === 'ok' ? r.data.find((d) => d.posteam === 'DAL') : null; };
-pc.weeks = () => { const r = dash.data('dallas_weeks'); return r.status === 'ok' ? r.data.slice().sort((a, b) => a.week - b.week) : []; };
+pc.dal = () => { const r = dash.data('season'); return r.status === 'ok' ? r.data.find((d) => d.posteam === TEAM.id) : null; };
+pc.weeks = () => { const r = dash.data('team_weeks'); return r.status === 'ok' ? r.data.slice().sort((a, b) => a.week - b.week) : []; };
 pc.selWeek = () => { const w = pc.weeks(); const p = dash.params().week; return p != null ? +p : (w.length ? +w[w.length - 1].week : null); };
 pc.selGame = () => pc.weeks().find((d) => +d.week === pc.selWeek()) || null;
 pc.pick = (week) => { dash.setParams({ week: +week }); const g = document.getElementById('game'); if (g && g.getBoundingClientRect().top < 0) g.scrollIntoView({ behavior: 'smooth' }); };
@@ -385,9 +389,9 @@ dash.draw('game_summary', (el) => {
   const g = pc.selGame(); if (!g) { el.textContent = '—'; return; }
   const n = g.teams_that_week;
   const cv = +g.call_value_rank, ex = +g.execution_rank;
-  let s = `Dallas ran ${g.plays} plays for ${pc.fmt.epa(+g.epa_per_play)} EPA per play, ${pc.ord(g.epa_per_play_rank)} of ${n} offenses that week. `;
+  let s = `${TEAM.Team} ran ${g.plays} plays for ${pc.fmt.epa(+g.epa_per_play)} EPA per play, ${pc.ord(g.epa_per_play_rank)} of ${n} offenses that week. `;
   s += `The calls graded ${pc.ord(cv)} (${pc.fmt.epa(+g.call_value)} per play) and the execution ${pc.ord(ex)} (${pc.fmt.epa(+g.execution)}). `;
-  s += cv <= ex ? 'The calls held up better than the players in this one.' : 'The players did more of the work than the calls in this one.';
+  s += Math.abs(cv - ex) <= 3 ? 'The calls and the players graded about the same.' : cv <= ex ? 'The calls held up better than the players in this one.' : 'The players did more of the work than the calls in this one.';
   if (g.cv_first_rank != null && +g.cv_first_rank > n * 2 / 3 && cv <= n / 2) s += ` The overall grade hides the first-down calls, which ranked ${pc.ord(g.cv_first_rank)}.`;
   el.textContent = s;
 });
@@ -397,7 +401,7 @@ dash.draw('g_kpi', (el) => {
 });
 dash.draw('g_rank', (el) => { const g = pc.selGame(); el.textContent = g ? pc.ord(g[el.getAttribute('data-field')]) + ' of ' + g.teams_that_week : '—'; });
 dash.draw('game_costly', (el) => {
-  const r = dash.data('dallas_snaps'); el.replaceChildren();
+  const r = dash.data('game_calls'); el.replaceChildren();
   if (r.status !== 'ok') { pc.emptyRow(el, r.status === 'error' ? 'Could not load the plays.' : '—', 8); return; }
   const wk = pc.selWeek();
   const rows = r.data.filter((d) => +d.week === wk && !d.late).sort((a, b) => b.call_cost - a.call_cost).slice(0, 5);
@@ -410,7 +414,7 @@ dash.draw('game_costly', (el) => {
   });
 });
 dash.draw('game_fourth', (el) => {
-  const r = dash.data('dallas_fourth'); el.replaceChildren();
+  const r = dash.data('team_fourth'); el.replaceChildren();
   if (r.status !== 'ok') { pc.emptyRow(el, r.status === 'error' ? 'Could not load 4th downs.' : '—', 7); return; }
   const rows = r.data.filter((d) => +d.week === pc.selWeek());
   if (!rows.length) { pc.emptyRow(el, 'No 4th-and-1 or 4th-and-2 run or pass in this game.', 7); return; }
@@ -429,7 +433,7 @@ pc.cvRows = (el, rows, sel, W) => {
   const lim = d3.max(rows, (d) => Math.abs(+d.call_value)) * 1.05 || 0.01;
   const x = d3.scaleLinear([-lim, lim], [m.l + 34, W - m.r]).nice();
   const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img')
-    .attr('aria-label', 'Bar chart of Dallas call value per play in each game this season, with weekly rank.');
+    .attr('aria-label', 'Bar chart of ' + TEAM.Adj + ' call value per play in each game this season, with weekly rank.');
   svg.append('line').attr('class', 'ref').attr('x1', x(0)).attr('x2', x(0)).attr('y1', m.t).attr('y2', H - m.b).style('stroke-dasharray', 'none');
   svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(3).tickFormat(d3.format('+.2f')).tickSize(3));
   const g = svg.append('g').selectAll('g').data(rows).join('g').attr('transform', (d, i) => `translate(0,${m.t + i * rh})`)
@@ -458,13 +462,13 @@ dash.draw('rbd_tbody', (el) => {
   r.data.filter((d) => d.span === pc.rbdSpan).sort((a, b) => a.order - b.order).forEach((d) => {
     const tr = document.createElement('tr');
     pc.cell(tr, d.slot, 'l');
-    pc.cell(tr, d.dal_runs + ' (' + pc.ord(d.dal_runs_rank) + ')');
-    pc.cell(tr, pc.fmt.pct(+d.dal_run_share) + ' (' + pc.ord(d.dal_run_share_rank) + ')');
-    pc.cell(tr, d3.format('+.3f')(+d.dal_rush_epa) + ' (' + pc.ord(d.dal_rush_epa_rank) + ')', +d.dal_rush_epa_rank <= 8 ? 'good' : (+d.dal_rush_epa_rank >= 25 ? 'bad' : ''));
-    pc.cell(tr, pc.fmt.pct(+d.dal_rush_sr));
+    pc.cell(tr, d.team_runs + ' (' + pc.ord(d.team_runs_rank) + ')');
+    pc.cell(tr, pc.fmt.pct(+d.team_run_share) + ' (' + pc.ord(d.team_run_share_rank) + ')');
+    pc.cell(tr, d3.format('+.3f')(+d.team_rush_epa) + ' (' + pc.ord(d.team_rush_epa_rank) + ')', +d.team_rush_epa_rank <= 8 ? 'good' : (+d.team_rush_epa_rank >= 25 ? 'bad' : ''));
+    pc.cell(tr, pc.fmt.pct(+d.team_rush_sr));
     pc.cell(tr, d3.format('+.3f')(+d.lg_rush_epa));
     pc.cell(tr, pc.fmt.pct(+d.lg_rush_sr));
-    pc.cell(tr, d3.format('+.3f')(+d.dal_pass_epa));
+    pc.cell(tr, d3.format('+.3f')(+d.team_pass_epa));
     el.appendChild(tr);
   });
 });
@@ -472,9 +476,9 @@ dash.draw('rbd_note', (el) => {
   const r = dash.data('run_by_down'); if (r.status !== 'ok') { el.textContent = ''; return; }
   const f = r.data.find((d) => d.span === pc.rbdSpan && d.order === 0), s2 = r.data.find((d) => d.span === pc.rbdSpan && d.order === 1);
   if (!f || !s2) { el.textContent = ''; return; }
-  const gap = +f.dal_pass_epa - +f.dal_rush_epa, lgap = +f.lg_pass_epa - +f.lg_rush_epa;
-  el.textContent = `On 1st down Dallas's passes have gained ${d3.format('.2f')(gap)} EPA more per play than its runs (league gap ${d3.format('.2f')(lgap)}). `
-    + `On 2nd down its runs rank ${pc.ord(s2.dal_rush_epa_rank)} in the league.`;
+  const gap = +f.team_pass_epa - +f.team_rush_epa, lgap = +f.lg_pass_epa - +f.lg_rush_epa;
+  el.textContent = `On 1st down ${TEAM["team's"]} passes have gained ${d3.format('.2f')(gap)} EPA more per play than its runs (league gap ${d3.format('.2f')(lgap)}). `
+    + `On 2nd down its runs rank ${pc.ord(s2.team_rush_epa_rank)} in the league.`;
 });
 
 /* first down */
@@ -482,7 +486,7 @@ dash.draw('fd_summary', (el) => {
   const g = pc.selGame(); if (!g || g.fd_plays == null) { el.textContent = '—'; return; }
   const most = +g.fd_proe_rank === 1 ? 'the most run-heavy of ' + g.teams_that_week + ' offenses that week'
     : pc.ord(g.fd_proe_rank) + ' most run-heavy of ' + g.teams_that_week + ' that week';
-  el.textContent = `Dallas threw on ${pc.fmt.pct(+g.fd_pass_rate)} of ${g.fd_plays} first downs. Teams in the same spots throw ${pc.fmt.pct(+g.fd_xpass)}, so that was ${most}. `
+  el.textContent = `${TEAM.Team} threw on ${pc.fmt.pct(+g.fd_pass_rate)} of ${g.fd_plays} first downs. Teams in the same spots throw ${pc.fmt.pct(+g.fd_xpass)}, so that was ${most}. `
     + `Runs went ${g.fd_runs} for ${g.fd_run_yds} yards and passes ${g.fd_passes} for ${g.fd_pass_yds}. The first-down calls graded ${pc.ord(g.cv_first_rank)}, the 2nd and 3rd down calls ${pc.ord(g.cv_later_rank)}.`;
 });
 dash.draw('fd_rate_note', (el) => { const g = pc.selGame(); el.textContent = g && g.fd_plays != null ? pc.fmt.pct(+g.fd_pass_rate) + ' thrown vs ' + pc.fmt.pct(+g.fd_xpass) + ' expected. ' + (+g.fd_proe_rank === 1 ? 'Most' : pc.ord(g.fd_proe_rank) + ' most') + ' run-heavy of ' + g.teams_that_week + '.' : '—'; });
@@ -497,7 +501,7 @@ dash.draw('fd_epa', (el) => {
   el.textContent = v == null ? 'No plays.' : pc.fmt.epa(+v) + ' EPA per play';
 });
 dash.draw('fd_weeks', (el) => {
-  const r = dash.data('dallas_weeks');
+  const r = dash.data('team_weeks');
   if (pc.fail(el, r, 'the weekly grades')) return;
   el.replaceChildren();
   const rows = pc.weeks().filter((d) => d.fd_proe != null), sel = pc.selWeek();
@@ -510,7 +514,7 @@ dash.draw('fd_weeks', (el) => {
   if (W < 560) {
     const rh = 26, m = { t: 6, b: 24, l: 64, r: 44 }, H = m.t + rows.length * rh + m.b;
     const x = d3.scaleLinear([-lim, lim], [m.l + 34, W - m.r]).nice();
-    svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', 'Dallas first-down pass rate over expected in each game.');
+    svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', TEAM.Adj + ' first-down pass rate over expected in each game.');
     svg.append('line').attr('class', 'ref').attr('x1', x(0)).attr('x2', x(0)).attr('y1', m.t).attr('y2', H - m.b).style('stroke-dasharray', 'none');
     svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(3).tickFormat((v) => d3.format('+d')(v)).tickSize(3));
     const g = svg.append('g').selectAll('g').data(rows).join('g').attr('transform', (d, i) => `translate(0,${m.t + i * rh})`).style('cursor', 'pointer').on('click', (ev, d) => pc.pick(d.week));
@@ -525,7 +529,7 @@ dash.draw('fd_weeks', (el) => {
   const H = 260, m = { t: 22, r: 8, b: 42, l: 44 };
   const x = d3.scaleBand(rows.map((d) => d.game), [m.l, W - m.r]).padding(0.25);
   const y = d3.scaleLinear([-lim, lim], [H - m.b, m.t]).nice();
-  svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', 'Dallas first-down pass rate over expected in each game.');
+  svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', TEAM.Adj + ' first-down pass rate over expected in each game.');
   svg.append('g').attr('class', 'grid').selectAll('line').data(y.ticks(5)).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y);
   svg.append('g').attr('class', 'axis').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat((v) => d3.format('+d')(v)).tickSize(0)).call((g) => g.select('.domain').remove());
   svg.append('line').attr('class', 'ref').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0)).attr('y2', y(0)).style('stroke-dasharray', 'none');
@@ -551,7 +555,7 @@ pc.decRow = (tr, d, best) => {
   ['wp_go', 'wp_kick', 'wp_punt'].forEach((k, i) => { const td = pc.cell(tr, pc.wpc(d[k])); if (['Go', 'Kick', 'Punt'][i] === best) td.style.fontWeight = 600; });
 };
 dash.draw('game_decisions', (el) => {
-  const r = dash.data('dallas_decisions'); el.replaceChildren();
+  const r = dash.data('team_decisions'); el.replaceChildren();
   if (r.status !== 'ok') { pc.emptyRow(el, r.status === 'error' ? 'Could not load 4th downs.' : '—', 9); return; }
   const rows = r.data.filter((d) => +d.week === pc.selWeek());
   if (!rows.length) { pc.emptyRow(el, 'No 4th downs in this game.', 9); return; }
@@ -566,7 +570,7 @@ dash.draw('game_decisions', (el) => {
   });
 });
 dash.draw('decisions_tbody', (el) => {
-  const r = dash.data('dallas_decisions'); el.replaceChildren();
+  const r = dash.data('team_decisions'); el.replaceChildren();
   if (r.status !== 'ok') { pc.emptyRow(el, r.status === 'error' ? 'Could not load 4th downs.' : '—', 11); return; }
   const rows = r.data.filter((d) => d.verdict === 'Against').sort((a, b) => b.cost - a.cost).slice(0, 10);
   if (!rows.length) { pc.emptyRow(el, 'No 4th downs against the model yet.', 11); return; }
@@ -581,7 +585,7 @@ dash.draw('decisions_tbody', (el) => {
 
 /* weekly call value bars */
 dash.draw('cv_weeks', (el) => {
-  const r = dash.data('dallas_weeks');
+  const r = dash.data('team_weeks');
   if (pc.fail(el, r, 'the weekly grades')) return;
   el.replaceChildren();
   const rows = pc.weeks(), sel = pc.selWeek();
@@ -592,7 +596,7 @@ dash.draw('cv_weeks', (el) => {
   const ext = d3.extent([0, ...rows.map((d) => +d.call_value)]);
   const y = d3.scaleLinear([ext[0] * 1.15, ext[1] * 1.15], [H - m.b, m.t]).nice();
   const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img')
-    .attr('aria-label', 'Bar chart of Dallas call value per play in each game this season, with weekly rank.');
+    .attr('aria-label', 'Bar chart of ' + TEAM.Adj + ' call value per play in each game this season, with weekly rank.');
   svg.append('g').attr('class', 'grid').selectAll('line').data(y.ticks(5)).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y);
   svg.append('g').attr('class', 'axis').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(d3.format('+.2f')).tickSize(0)).call((g) => g.select('.domain').remove());
   svg.append('line').attr('class', 'ref').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0)).attr('y2', y(0)).style('stroke-dasharray', 'none');
@@ -628,11 +632,11 @@ dash.draw('pattern_chart', (el) => {
   const rows = r.data, W = el.clientWidth || 400, bh = 16, gap = 6, block = 18 + 2 * bh + gap + 18;
   const H = rows.length * block + 6, x = d3.scaleLinear([0, 1], [0, W - 44]);
   const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img')
-    .attr('aria-label', 'Dallas vs league pass rates on 1st and 10, and on 2nd down after a 1st-down run or pass.');
+    .attr('aria-label', TEAM.Adj + ' vs league pass rates on 1st and 10, and on 2nd down after a 1st-down run or pass.');
   rows.forEach((d, i) => {
     const g = svg.append('g').attr('transform', `translate(0,${i * block})`);
     g.append('text').attr('class', 'lab').attr('x', 0).attr('y', 12).text(d.measure);
-    [[+d.dallas, 'var(--c-dal)'], [+d.league, 'var(--cds-chart-muted)']].forEach(([v, c], j) => {
+    [[+d.team, 'var(--c-dal)'], [+d.league, 'var(--cds-chart-muted)']].forEach(([v, c], j) => {
       const yy = 18 + j * (bh + gap);
       g.append('rect').attr('x', 0).attr('y', yy).attr('height', bh).attr('width', Math.max(1, x(v))).attr('rx', 2).style('fill', c);
       g.append('text').attr('class', 'val').attr('x', x(v) + 6).attr('y', yy + bh - 4).text(pc.fmt.pct(v));
@@ -648,20 +652,20 @@ dash.draw('down_chart', (el) => {
   const rows = r.data.slice().sort((a, b) => a.down - b.down || (a.kind < b.kind ? -1 : 1));
   const W = el.clientWidth || 400, bh = 12, gap = 3, block = 2 * bh + gap + 14, lw = 104;
   const H = rows.length * block + 26;
-  const lim = d3.max(rows.flatMap((d) => [Math.abs(+d.dallas_call_value), Math.abs(+d.league_call_value)])) * 1.1;
+  const lim = d3.max(rows.flatMap((d) => [Math.abs(+d.team_call_value), Math.abs(+d.league_call_value)])) * 1.1;
   const x = d3.scaleLinear([-lim, lim], [lw + 40, W - 40]);
   const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img')
-    .attr('aria-label', 'Call value per play by down and run or pass, Dallas vs league average.');
+    .attr('aria-label', 'Call value per play by down and run or pass, ' + TEAM.Adj + ' vs league average.');
   svg.append('line').attr('class', 'ref').attr('x1', x(0)).attr('x2', x(0)).attr('y1', 0).attr('y2', H - 20).style('stroke-dasharray', 'none');
   svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - 20})`).call(d3.axisBottom(x).ticks(4).tickFormat(d3.format('+.2f')).tickSize(3));
   const tip = pc.tip(el);
   rows.forEach((d, i) => {
     const g = svg.append('g').attr('transform', `translate(0,${i * block + 4})`);
     g.append('text').attr('class', 'lab').attr('x', 0).attr('y', bh + 4).text(d.slot);
-    [['Dallas', +d.dallas_call_value, 'var(--c-dal)'], ['League', +d.league_call_value, 'var(--cds-chart-muted)']].forEach(([k, v, c], j) => {
+    [[TEAM.Adj, +d.team_call_value, 'var(--c-dal)'], ['League', +d.league_call_value, 'var(--cds-chart-muted)']].forEach(([k, v, c], j) => {
       const yy = j * (bh + gap);
       g.append('rect').attr('x', Math.min(x(0), x(v))).attr('y', yy).attr('height', bh).attr('width', Math.max(1, Math.abs(x(v) - x(0)))).attr('rx', 2).style('fill', c)
-        .on('pointerenter pointermove', (ev) => pc.showTip(tip, el, ev, d.slot, [[k, pc.fmt.epa(v)], ...(k === 'Dallas' ? [['Dallas plays', d.dallas_plays]] : [])]))
+        .on('pointerenter pointermove', (ev) => pc.showTip(tip, el, ev, d.slot, [[k, pc.fmt.epa(v)], ...(k === TEAM.Adj ? [[TEAM.Adj + ' plays', d.team_plays]] : [])]))
         .on('pointerleave', () => { tip.hidden = true; });
       g.append('text').attr('class', 'val').attr('text-anchor', v < 0 ? 'end' : 'start').attr('x', v < 0 ? x(v) - 4 : x(v) + 4).attr('y', yy + bh - 2).text(pc.fmt.epa(v));
     });
@@ -679,7 +683,7 @@ dash.draw('league_scatter', (el) => {
   const x = d3.scaleLinear([xe[0] - padx, xe[1] + padx], [m.l, W - m.r]);
   const y = d3.scaleLinear([ye[0] - pady, ye[1] + pady], [H - m.b, m.t]);
   const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img')
-    .attr('aria-label', 'Scatter of every offense: call value per play against execution per play, Dallas highlighted.');
+    .attr('aria-label', 'Scatter of every offense: call value per play against execution per play, ' + TEAM.Adj + ' highlighted.');
   svg.append('g').attr('class', 'grid').selectAll('line').data(y.ticks(5)).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y);
   svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.max(3, Math.floor(W / 110))).tickFormat(d3.format('+.2f')).tickSize(3));
   svg.append('g').attr('class', 'axis').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(d3.format('+.2f')).tickSize(0)).call((g) => g.select('.domain').remove());
@@ -688,7 +692,7 @@ dash.draw('league_scatter', (el) => {
   const mx = d3.mean(rows, (d) => +d.call_value), my = d3.mean(rows, (d) => +d.execution);
   svg.append('line').attr('class', 'ref').attr('x1', x(mx)).attr('x2', x(mx)).attr('y1', m.t).attr('y2', H - m.b);
   svg.append('line').attr('class', 'ref').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(my)).attr('y2', y(my));
-  const pts = rows.map((d) => ({ d, px: x(+d.call_value), py: y(+d.execution), dal: d.posteam === 'DAL' }));
+  const pts = rows.map((d) => ({ d, px: x(+d.call_value), py: y(+d.execution), dal: d.posteam === TEAM.id }));
   const placed = pts.map((p) => ({ x0: p.px - 5, x1: p.px + 5, y0: p.py - 5, y1: p.py + 5 }));
   const fits = (b) => b.x0 >= 0 && b.x1 <= W && !placed.some((p) => b.x0 < p.x1 && b.x1 > p.x0 && b.y0 < p.y1 && b.y1 > p.y0);
   pts.slice().sort((a, b) => b.dal - a.dal || Math.abs(b.d.call_value - mx) - Math.abs(a.d.call_value - mx)).forEach((p) => {
@@ -699,7 +703,7 @@ dash.draw('league_scatter', (el) => {
     }
   });
   const tip = pc.tip(el);
-  const g = svg.append('g').selectAll('g').data(pts.slice().sort((a, b) => a.dal - b.dal)).join('g').attr('transform', (p) => `translate(${p.px},${p.py})`);
+  const g = svg.append('g').selectAll('g').data(pts.slice().sort((a, b) => a.dal - b.dal)).join('g').attr('transform', (p) => `translate(${p.px},${p.py})`).style('cursor', 'pointer').on('click', (ev, p) => { location.href = teamUrl(p.d.posteam || p.d.team); });
   g.append('circle').attr('r', (p) => (p.dal ? 7 : 4)).style('fill', (p) => (p.dal ? 'var(--c-dal)' : 'var(--cds-chart-muted)'));
   g.filter((p) => p.anchor).append('text').attr('class', (p) => (p.dal ? 'val' : 'lab')).attr('x', (p) => p.dx).attr('y', 4).attr('text-anchor', (p) => p.anchor)
     .style('font-weight', (p) => (p.dal ? 600 : null)).text((p) => p.d.posteam);
@@ -713,7 +717,7 @@ dash.draw('league_scatter', (el) => {
 
 /* tables */
 dash.draw('weeks_tbody', (el) => {
-  const r = dash.data('dallas_weeks'); el.replaceChildren();
+  const r = dash.data('team_weeks'); el.replaceChildren();
   if (r.status !== 'ok') { pc.emptyRow(el, r.status === 'error' ? 'Could not load the weekly grades.' : '—', 12); return; }
   const sel = pc.selWeek();
   pc.weeks().forEach((d) => {

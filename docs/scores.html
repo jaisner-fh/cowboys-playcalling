@@ -117,6 +117,8 @@ footer a { color: inherit; }
 .pc-table tr.dal td { background: color-mix(in srgb, var(--c-dal) 9%, transparent); }
 @media (max-width: 480px) { .pc-table.big td, .pc-table.big th { padding-left: 6px; padding-right: 6px; } }
 </style>
+<script src="teams.js"></script>
+<style>.sc-link { color: inherit; font-weight: 600; text-underline-offset: 3px; }</style>
 </head>
 <body>
 <div class="wrap">
@@ -137,7 +139,7 @@ footer a { color: inherit; }
 
   <section class="pc-sec">
     <h2>Team ratings</h2>
-    <p class="pc-sub">Points better or worse than an average team on a neutral field, with this week's listed quarterback. Recent games count more. Higher is better in every column, defense included. Tap a heading to sort.</p>
+    <p class="pc-sub">Points better or worse than an average team on a neutral field, with this week's listed quarterback. Recent games count more. Higher is better in every column, defense included. Tap a heading to sort, or a team to open its grades.</p>
     <div class="pc-card pc-tablewrap"><table class="pc-table big"><thead><tr id="rh"></tr></thead><tbody id="ratings"></tbody></table></div>
   </section>
 
@@ -183,7 +185,7 @@ footer a { color: inherit; }
     if (gs.some((g) => !g.live)) s += ' These were filled in later, using only what was known before each game.';
     $('gsub').textContent = s; const box = $('games'); box.replaceChildren();
     gs.forEach((g) => {
-      const c = el('article', 'pc-card sc-card' + ([g.home, g.away].includes('DAL') ? ' dal' : '')), top = el('div', 'sc-top');
+      const c = el('article', 'pc-card sc-card' + ([g.home, g.away].includes(TEAM.id) ? ' dal' : '')), top = el('div', 'sc-top');
       top.append(el('span', null, new Date(g.kick).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))); if (split(g)) top.append(el('b', null, 'Different winner')); c.append(top);
       [['away', -1], ['home', 1]].forEach(([k, sg]) => {
         const r = el('div', 'sc-team' + (sg * g.margin > 0 ? ' win' : '')), n = el('span', 'n', (k === 'home' && !g.neutral ? 'at ' : '') + name(g[k])); if (g[k + '_qb']) n.append(el('small', null, g[k + '_qb']));
@@ -201,7 +203,7 @@ footer a { color: inherit; }
     const h = $('rh'); h.replaceChildren(el('th', null, '#'), el('th', 'l', 'Team'));
     [['net', 'Overall'], ['off', 'Offense'], ['deff', 'Defense']].forEach(([k, l]) => { const th = el('th'), b = el('button', 'sc-sort', l); b.setAttribute('aria-pressed', k === key); b.onclick = () => { key = k; ratings(); }; th.append(b); h.append(th); });
     h.append(el('th', null, 'Record')); const tb = $('ratings'); tb.replaceChildren();
-    rate.slice().sort((a, b) => b[key] - a[key]).forEach((r) => { const tr = el('tr', r.team === 'DAL' ? 'dal' : ''); tr.append(el('td', null, r[key + '_rank']), el('td', 'l', name(r.team)));
+    rate.slice().sort((a, b) => b[key] - a[key]).forEach((r) => { const tr = el('tr', r.team === TEAM.id ? 'dal' : ''); tr.append(el('td', null, r[key + '_rank']), (() => { const td = el('td', 'l'), a = el('a', 'sc-link', name(r.team)); a.href = teamUrl(r.team, 'index.html'); a.title = 'Open ' + name(r.team) + ' play-calling grade'; td.append(a); return td; })());
       ['net', 'off', 'deff'].forEach((k) => tr.append(el('td', r[k] >= 2 ? 'good' : r[k] <= -2 ? 'bad' : '', sg(r[k])))); tr.append(el('td', null, r.w + '-' + r.l + (r.t ? '-' + r.t : ''))); tb.append(tr); });
   }
   ratings();

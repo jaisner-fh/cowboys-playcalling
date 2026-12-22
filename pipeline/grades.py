@@ -1,4 +1,4 @@
-"""Weekly play-calling grades for every team-game of the current season, plus Dallas play-by-play detail."""
+"""Weekly play-calling grades for every team-game of the current season, plus play-by-play detail."""
 import sys, json, pandas as pd, numpy as np, warnings; warnings.filterwarnings('ignore')
 from sklearn.ensemble import HistGradientBoostingClassifier
 snaps = pd.read_parquet(sys.argv[1]); sc = pd.read_parquet(sys.argv[2]); fourth = pd.read_parquet(sys.argv[3]); OUT = sys.argv[4]
@@ -51,11 +51,11 @@ st = st.merge(alt.reset_index(), on='posteam')
 for c, asc in (('call_value', False), ('execution', False), ('epa_per_play', False), ('series_above_exp', False), ('alternation_gap', True), ('fourth_short_cost', True), ('early_pass_rate', False)):
     st[c + '_rank'] = st[c].rank(ascending=asc, method='min').astype(int)
 st.to_csv(f'{OUT}/season_to_date.csv', index=False)
-# Dallas snaps
-d = sc[sc.posteam == TEAM].copy()
+# every team's snaps
+d = sc.copy()
 d['situation_text'] = d.apply(lambda r: f"{int(r.down)}{['st','nd','rd'][int(r.down)-1]} & {'Goal' if r.goal_to_go == 1 else int(r.ydstogo)} at {'own' if r.yardline_100 > 50 else 'opp'} {int(r.yardline_100 if r.yardline_100 <= 50 else 100 - r.yardline_100)}", axis=1)
-keep = ['season','week','game_id','defteam','qtr','game_seconds_remaining','down','ydstogo','yardline_100','score_differential','situation_text','call','best','x_chosen','x_best','x_sit','call_value','call_cost','epa','execution','desc']
-d[keep].to_csv(f'{OUT}/dallas_snaps.csv', index=False)
+keep = ['season','week','game_id','posteam','defteam','qtr','game_seconds_remaining','down','ydstogo','yardline_100','score_differential','situation_text','call','best','x_chosen','x_best','x_sit','call_value','call_cost','epa','execution','desc']
+d[keep].to_parquet(f'{OUT}/snaps_detail.parquet', index=False)
 dw = tg[tg.posteam == TEAM].sort_values('week')
 print('weeks graded', sorted(tg.week.unique())[-3:], '| team-games', len(tg))
 print('\nDALLAS by game:'); print(dw[['week','defteam','plays','epa_per_play','situation','call_value','execution','call_value_rank','early_pass_rate','first10_pass_rate','alternation_gap','series_above_exp','fourth_short_cost']].round(3).to_string(index=False))

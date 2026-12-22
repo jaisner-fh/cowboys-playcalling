@@ -1,15 +1,16 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-title="{Nick} Defense Report Card">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cowboys Defense Report Card</title>
-<meta name="description" content="A weekly report card for the Dallas Cowboys' defense: what it allowed against expected, how it blitzes, and how each play-caller compares.">
+<title>NFL Defense Report Cards</title>
+<meta name="description" content="A weekly report card for every NFL defense: what it allowed against expected, how it blitzes, and how each play-caller compares.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
-<script>window.DASH_FILES = ['meta', 'def_meta', 'def_season', 'def_weeks', 'def_callers', 'def_tend', 'def_rush', 'def_plays'];</script>
+<script>window.DASH_FILES = ['meta', 'def_season']; window.DASH_TEAM_FILES = ['def_meta', 'def_weeks', 'def_callers', 'def_tend', 'def_rush', 'def_plays'];</script>
+<script src="teams.js"></script>
 <script src="dash-lite.js"></script>
 <style>
 :root {
@@ -102,20 +103,23 @@ footer a { color: inherit; }
 .pc-nav a[aria-current] { color: var(--c-dal); border-color: var(--c-dal); }
 .pc-season { grid-template-columns: repeat(4, 1fr); }
 @media (max-width: 760px) { .pc-season { grid-template-columns: 1fr 1fr; } }
+.pc-top { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; margin: 0 0 var(--cds-gap-lg); }
+.pc-top .pc-nav { margin: 0; }
+.pc-top .dash-select { font-weight: 600; min-height: 40px; max-width: 100%; }
 </style>
 </head>
 <body>
 <div class="wrap">
-<nav class="pc-nav" aria-label="Pages"><a href="index.html">Offense</a><a href="defense.html" aria-current="page">Defense</a><a href="scores.html">Scores</a></nav>
+<div class="pc-top"><nav class="pc-nav" aria-label="Pages"><a href="index.html">Offense</a><a href="defense.html" aria-current="page">Defense</a><a href="scores.html">Scores</a></nav><select class="dash-select" id="team-pick" aria-label="Pick a team"></select></div>
 <div class="pc">
   <header class="pc-head">
     <p class="pc-kicker">Weekly report card</p>
-    <h1>Cowboys Defense</h1>
+    <h1>{Nick} Defense</h1>
     <p class="pc-lede" data-draw="lede">—</p>
     <p class="pc-sub"><b>Lower is better on this page.</b> EPA allowed is the expected points a defense gives up per play. "Vs expected" compares that with what an average defense would allow in the same spots against offenses in the same recent form, so 0 is average and a minus sign is good. Runs and passes on 1st to 3rd down.</p>
     <p class="pc-stamp" data-draw="stamp">—</p>
   </header>
-  <section class="pc-tiles pc-season" aria-label="Dallas defense, season to date">
+  <section class="pc-tiles pc-season" aria-label="{Adj} defense, season to date">
     <div class="pc-card pc-tile"><p class="lbl">EPA allowed vs expected</p><p class="big" data-draw="kpi" data-fmt="epa" data-field="vs_exp">—</p><p class="rk" data-rank="vs_exp_rank"><b data-draw="rank" data-field="vs_exp_rank">—</b> of 32</p><p class="note">Per play, adjusted for spot and opponent.</p></div>
     <div class="pc-card pc-tile"><p class="lbl">Pass defense vs expected</p><p class="big" data-draw="kpi" data-fmt="epa" data-field="pass_vs">—</p><p class="rk" data-rank="pass_vs_rank"><b data-draw="rank" data-field="pass_vs_rank">—</b> of 32</p><p class="note">Per pass play, sacks and scrambles included.</p></div>
     <div class="pc-card pc-tile"><p class="lbl">Run defense vs expected</p><p class="big" data-draw="kpi" data-fmt="epa" data-field="run_vs">—</p><p class="rk" data-rank="run_vs_rank"><b data-draw="rank" data-field="run_vs_rank">—</b> of 32</p><p class="note">Per run.</p></div>
@@ -126,7 +130,7 @@ footer a { color: inherit; }
     <div class="pc-card pc-tile"><p class="lbl">Takeaways</p><p class="big" data-draw="kpi" data-fmt="int" data-field="takeaways">—</p><p class="rk" data-rank="takeaways_rank"><b data-draw="rank" data-field="takeaways_rank">—</b> of 32</p><p class="note">Interceptions and lost fumbles on these plays.</p></div>
   </section>
 
-  <section class="pc-sec">
+  <section class="pc-sec" id="callers" hidden>
     <h2>By play-caller</h2>
     <p class="pc-sub" data-draw="caller_note">—</p>
     <div class="pc-card"><div class="pc-chart" style="min-height:120px" data-draw="caller_chart"></div></div>
@@ -147,40 +151,40 @@ footer a { color: inherit; }
       <div class="pc-card pc-tile"><p class="lbl">Blitz rate</p><p class="big" data-draw="g_blitz">—</p><p class="note" data-draw="blitz_note">—</p></div>
     </div>
     <h3>Costliest plays</h3>
-    <p class="pc-sub">Field position is from the offense's side, so "own 26" is the opponent's own 26. The score is Dallas's.</p>
-    <div class="pc-tablewrap"><table class="pc-table"><thead><tr><th class="l">Qtr</th><th class="l">Situation</th><th class="l">Score</th><th class="l">Dallas look</th><th>EPA allowed</th><th class="l">Play</th></tr></thead><tbody data-draw="g_plays" data-kind="bad"></tbody></table></div>
+    <p class="pc-sub">Field position is from the offense's side, so "own 26" is the opponent's own 26. The score is {team's}.</p>
+    <div class="pc-tablewrap"><table class="pc-table"><thead><tr><th class="l">Qtr</th><th class="l">Situation</th><th class="l">Score</th><th class="l">{Adj} look</th><th>EPA allowed</th><th class="l">Play</th></tr></thead><tbody data-draw="g_plays" data-kind="bad"></tbody></table></div>
     <h3>Best stops</h3>
-    <div class="pc-tablewrap"><table class="pc-table"><thead><tr><th class="l">Qtr</th><th class="l">Situation</th><th class="l">Score</th><th class="l">Dallas look</th><th>EPA allowed</th><th class="l">Play</th></tr></thead><tbody data-draw="g_plays" data-kind="good"></tbody></table></div>
+    <div class="pc-tablewrap"><table class="pc-table"><thead><tr><th class="l">Qtr</th><th class="l">Situation</th><th class="l">Score</th><th class="l">{Adj} look</th><th>EPA allowed</th><th class="l">Play</th></tr></thead><tbody data-draw="g_plays" data-kind="good"></tbody></table></div>
   </section>
 
   <section class="pc-sec">
     <h2>EPA allowed vs expected, by game</h2>
-    <p class="pc-sub">Red means Dallas gave up more than an average defense would have. The label is Dallas's rank that week. Tap a bar to open that game.</p>
+    <p class="pc-sub">Red means {team} gave up more than an average defense would have. The label is {team's} rank that week. Tap a bar to open that game.</p>
     <div class="pc-card"><div class="pc-chart" data-draw="weeks_chart"></div></div>
   </section>
 
   <section class="pc-sec">
     <div class="pc-game-head" style="margin-bottom:4px"><h2 style="font-family:inherit;font-size:var(--cds-font-size-heading)">Tendencies by situation</h2><select class="dash-select" data-draw="tend_pick" aria-label="Season or play-caller"></select></div>
     <p class="pc-sub">Blitz rate is the share of charted pass plays with at least one blitzer. Rates on fewer than 15 charted pass plays are grayed out. Rank is EPA allowed vs expected in that spot, 1st being best.</p>
-    <div class="pc-card pc-tablewrap"><table class="pc-table"><thead><tr><th class="l">Situation</th><th>Plays</th><th>Charted passes</th><th>Dallas blitz</th><th>League blitz</th><th>Dallas box</th><th>League box</th><th>EPA vs expected</th><th>Rank</th></tr></thead><tbody data-draw="tend_tbody"></tbody></table></div>
+    <div class="pc-card pc-tablewrap"><table class="pc-table"><thead><tr><th class="l">Situation</th><th>Plays</th><th>Charted passes</th><th>{Adj} blitz</th><th>League blitz</th><th>{Adj} box</th><th>League box</th><th>EPA vs expected</th><th>Rank</th></tr></thead><tbody data-draw="tend_tbody"></tbody></table></div>
   </section>
 
   <section class="pc-sec">
     <h2>Results by number of rushers</h2>
     <p class="pc-sub">Charted pass plays this season, not adjusted for spot or opponent. This shows what happened, not whether the rush was the right call.</p>
-    <div class="pc-card pc-tablewrap"><table class="pc-table"><thead><tr><th class="l">Rushers</th><th>Dallas plays</th><th>Dallas share</th><th>League share</th><th>Dallas EPA allowed</th><th>League EPA</th><th>Dallas success allowed</th><th>League success</th></tr></thead><tbody data-draw="rush_tbody"></tbody></table></div>
+    <div class="pc-card pc-tablewrap"><table class="pc-table"><thead><tr><th class="l">Rushers</th><th>{Adj} plays</th><th>{Adj} share</th><th>League share</th><th>{Adj} EPA allowed</th><th>League EPA</th><th>{Adj} success allowed</th><th>League success</th></tr></thead><tbody data-draw="rush_tbody"></tbody></table></div>
   </section>
 
   <section class="pc-sec">
     <h2>Pass and run defense, every team</h2>
-    <p class="pc-sub">EPA allowed vs expected, season to date. Both axes are flipped so the best defenses sit at the top right. Point at a dot for any team without a label.</p>
+    <p class="pc-sub">EPA allowed vs expected, season to date. Both axes are flipped so the best defenses sit at the top right. Point at a dot for any team without a label, or tap it to open that team.</p>
     <div class="pc-card"><div class="pc-chart" data-draw="scatter"></div></div>
   </section>
 
   <section class="pc-sec">
     <h2>Game by game</h2>
     <p class="pc-sub">Tap a row to open that game. Blitz rate is blank until at least half the pass plays are charted.</p>
-    <div class="pc-card pc-tablewrap"><table class="pc-table"><thead><tr><th class="l">Game</th><th class="l">Caller</th><th>Plays</th><th>EPA allowed</th><th>Vs expected</th><th>Rank</th><th>Pass</th><th>Run</th><th>Sets of downs vs exp.</th><th>Big plays</th><th>Takeaways</th><th>Blitz rate</th></tr></thead><tbody data-draw="weeks_tbody"></tbody></table></div>
+    <div class="pc-card pc-tablewrap"><table class="pc-table"><thead><tr><th class="l">Game</th><th class="l" id="caller-th">Caller</th><th>Plays</th><th>EPA allowed</th><th>Vs expected</th><th>Rank</th><th>Pass</th><th>Run</th><th>Sets of downs vs exp.</th><th>Big plays</th><th>Takeaways</th><th>Blitz rate</th></tr></thead><tbody data-draw="weeks_tbody"></tbody></table></div>
   </section>
 
   <details class="pc-notes" open>
@@ -206,7 +210,7 @@ pc.fmt = {
 };
 pc.fmt.pct1 = d3.format('.1%');
 pc.get = (n) => { const r = dash.data(n); return r.status === 'ok' ? r.data : null; };
-pc.dal = () => (pc.get('def_season') || []).find((d) => d.team === 'DAL') || null;
+pc.dal = () => (pc.get('def_season') || []).find((d) => d.team === TEAM.id) || null;
 pc.weeks = () => (pc.get('def_weeks') || []).slice().sort((a, b) => a.week - b.week);
 pc.selWeek = () => { const w = pc.weeks(), p = dash.params().week; return p != null ? +p : (w.length ? +w[w.length - 1].week : null); };
 pc.selGame = () => pc.weeks().find((d) => +d.week === pc.selWeek()) || null;
@@ -235,17 +239,19 @@ pc.tone = (v) => (v == null ? '' : +v <= 0 ? 'good' : 'bad');
 dash.draw('lede', (el) => {
   const d = pc.dal(); if (!d) { el.textContent = '—'; return; }
   const w = pc.weeks();
-  el.textContent = `Through Week ${w[w.length - 1].week}, Dallas ranks ${pc.ord(d.vs_exp_rank)} of 32 in EPA allowed vs expected: ${pc.ord(d.pass_vs_rank)} against the pass and ${pc.ord(d.run_vs_rank)} against the run.`;
+  el.textContent = `Through Week ${w[w.length - 1].week}, ${TEAM.team} ${TEAM.ranks} ${pc.ord(d.vs_exp_rank)} of 32 in EPA allowed vs expected: ${pc.ord(d.pass_vs_rank)} against the pass and ${pc.ord(d.run_vs_rank)} against the run.`;
 });
 dash.draw('stamp', (el) => {
   const m = pc.get('meta'), c = pc.get('def_meta'); if (!m || !c) { el.textContent = ''; return; }
-  el.textContent = 'Updated ' + d3.utcFormat('%b %-d, %Y')(new Date(m.built)) + '. League games through Week ' + m.league_through_week + '. Dallas blitz and box charting through Week ' + c.charted_week + '.';
+  el.textContent = 'Updated ' + d3.utcFormat('%b %-d, %Y')(new Date(m.built)) + '. League games through Week ' + m.league_through_week + '. ' + TEAM.Adj + ' blitz and box charting through Week ' + c.charted_week + '.';
 });
 dash.draw('rank', (el) => { const d = pc.dal(); el.textContent = d ? pc.ord(d[el.dataset.field]) : '—'; });
 dash.draw('kpi', (el) => { const d = pc.dal(); el.textContent = d ? pc.f(d[el.dataset.field], el.dataset.fmt) : '—'; });
 dash.draw('g_kpi', (el) => { const g = pc.selGame(); el.textContent = g ? pc.f(g[el.dataset.field], el.dataset.fmt) : '—'; });
 dash.draw('g_rank', (el) => { const g = pc.selGame(); el.textContent = g && g[el.dataset.field] != null ? pc.ord(g[el.dataset.field]) + ' of ' + g.teams : '—'; });
 dash.onData(() => {
+  document.getElementById('callers').hidden = !(pc.get('def_callers') || []).length;
+  document.getElementById('caller-th').hidden = !pc.weeks().some((d) => d.caller);
   const d = pc.dal(), g = pc.selGame();
   [['.rk[data-rank]', 'data-rank', d], ['.rk[data-g-rank]', 'data-g-rank', g]].forEach(([q, a, o]) => document.querySelectorAll(q).forEach((e) => {
     const k = o ? +o[e.getAttribute(a)] : null; e.classList.toggle('good', !!k && k <= 8); e.classList.toggle('bad', !!k && k >= 25);
@@ -299,7 +305,7 @@ dash.draw('game_pick', (sel) => {
 dash.draw('game_title', (el) => { const g = pc.selGame(); el.textContent = g ? 'Week ' + g.week + ' vs ' + g.opp : '—'; });
 dash.draw('game_summary', (el) => {
   const g = pc.selGame(); if (!g) { el.textContent = '—'; return; }
-  el.textContent = `${g.caller} called it. ${g.opp} ran ${g.plays} plays for ${pc.fmt.epa(g.epa)} EPA per play. An average defense would have allowed ${pc.fmt.epa(g.expected)}, so Dallas was ${d3.format('.3f')(Math.abs(g.vs_exp))} ${g.vs_exp > 0 ? 'worse' : 'better'} than expected, ${pc.ord(g.vs_exp_rank)} of ${g.teams} defenses that week.`;
+  el.textContent = `${g.caller ? g.caller + ' called it. ' : ''}${g.opp} ran ${g.plays} plays for ${pc.fmt.epa(g.epa)} EPA per play. An average defense would have allowed ${pc.fmt.epa(g.expected)}, so ${TEAM.team} ${TEAM.was} ${d3.format('.3f')(Math.abs(g.vs_exp))} ${g.vs_exp > 0 ? 'worse' : 'better'} than expected, ${pc.ord(g.vs_exp_rank)} of ${g.teams} defenses that week.`;
 });
 dash.draw('g_blitz', (el) => { const g = pc.selGame(); el.textContent = g && g.charted >= g.passes / 2 ? pc.f(g.blitz, 'pct') : '—'; });
 dash.draw('blitz_note', (el) => {
@@ -315,8 +321,8 @@ dash.draw('weeks_chart', (el) => {
   if (pc.fail(el, dash.data('def_weeks'), 'the weekly results')) return; el.replaceChildren();
   const rows = pc.weeks(), sel = pc.selWeek(), W = el.clientWidth || 600, tip = pc.tip(el), lim = d3.max(rows, (d) => Math.abs(d.vs_exp)) * 1.12;
   const col = (d) => (d.vs_exp <= 0 ? 'var(--color-ok)' : 'var(--color-bad)'), op = (d) => (+d.week === sel ? 1 : .5), bold = (d) => (+d.week === sel ? 600 : null);
-  const say = (ev, d) => pc.showTip(tip, el, ev, `Week ${d.week} vs ${d.opp}`, [['Vs expected', pc.fmt.epa(d.vs_exp)], ['Pass', pc.f(d.pass_vs, 'epa')], ['Run', pc.f(d.run_vs, 'epa')], ['Caller', d.caller]]);
-  const svg = d3.select(el).append('svg').attr('role', 'img').attr('aria-label', 'Dallas EPA allowed vs expected in each game, with weekly rank.');
+  const say = (ev, d) => pc.showTip(tip, el, ev, `Week ${d.week} vs ${d.opp}`, [['Vs expected', pc.fmt.epa(d.vs_exp)], ['Pass', pc.f(d.pass_vs, 'epa')], ['Run', pc.f(d.run_vs, 'epa')], ...(d.caller ? [['Caller', d.caller]] : [])]);
+  const svg = d3.select(el).append('svg').attr('role', 'img').attr('aria-label', TEAM.Adj + ' EPA allowed vs expected in each game, with weekly rank.');
   if (W < 560) {
     const rh = 26, m = { t: 6, b: 24, l: 64, r: 44 }, H = m.t + rows.length * rh + m.b, x = d3.scaleLinear([-lim, lim], [m.l + 34, W - m.r]).nice();
     svg.attr('viewBox', `0 0 ${W} ${H}`).attr('height', H);
@@ -347,7 +353,7 @@ dash.draw('weeks_chart', (el) => {
 pc.span = 'season';
 dash.draw('tend_pick', (sel) => {
   const a = pc.get('def_tend') || []; sel.replaceChildren(...[...new Set(a.map((d) => d.span))].map((s) => new Option(s === 'season' ? 'Season' : s, s)));
-  sel.value = pc.span; sel.onchange = () => { pc.span = sel.value; dash.draw('tend_tbody'); };
+  sel.hidden = sel.options.length < 2; sel.value = pc.span; sel.onchange = () => { pc.span = sel.value; dash.draw('tend_tbody'); };
 });
 dash.draw('tend_tbody', (el) => pc.table(el, 'def_tend', 9, (a) => a.filter((d) => d.span === pc.span).sort((p, q) => p.order - q.order), (tr, d) => {
   pc.cell(tr, d.slot, 'l'); pc.cell(tr, d.plays); pc.cell(tr, d.drop);
@@ -365,7 +371,7 @@ dash.draw('scatter', (el) => {
   const rows = pc.get('def_season'), W = el.clientWidth || 600, H = Math.min(440, Math.max(320, W * .55)), m = { t: 14, r: 18, b: 42, l: 54 };
   const sc = (k, rg) => { const e = d3.extent(rows, (d) => d[k]), p = (e[1] - e[0]) * .08; return d3.scaleLinear([e[1] + p, e[0] - p], rg); };
   const x = sc('pass_vs', [m.l, W - m.r]), y = sc('run_vs', [H - m.b, m.t]);
-  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', 'Every defense: pass and run EPA allowed vs expected, Dallas highlighted.');
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', 'Every defense: pass and run EPA allowed vs expected, ' + TEAM.Adj + ' highlighted.');
   svg.append('g').attr('class', 'grid').selectAll('line').data(y.ticks(5)).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y);
   svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(5).tickFormat(d3.format('+.2f')).tickSize(3));
   svg.append('g').attr('class', 'axis').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(d3.format('+.2f')).tickSize(0)).call((g) => g.select('.domain').remove());
@@ -373,19 +379,19 @@ dash.draw('scatter', (el) => {
   svg.append('line').attr('class', 'ref').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0)).attr('y2', y(0));
   svg.append('text').attr('class', 'lab').attr('x', W - m.r).attr('y', H - 6).attr('text-anchor', 'end').text('Better pass defense →');
   svg.append('text').attr('class', 'lab').attr('x', m.l + 4).attr('y', m.t + 2).text('↑ Better run defense');
-  const pts = rows.map((d) => ({ d, px: x(d.pass_vs), py: y(d.run_vs), dal: d.team === 'DAL' })), used = pts.map((p) => [p.px - 5, p.px + 5, p.py - 5, p.py + 5]);
+  const pts = rows.map((d) => ({ d, px: x(d.pass_vs), py: y(d.run_vs), dal: d.team === TEAM.id })), used = pts.map((p) => [p.px - 5, p.px + 5, p.py - 5, p.py + 5]);
   used.push([m.l, m.l + 140, 0, m.t + 6]);
   pts.sort((a, b) => b.dal - a.dal).forEach((p) => { const w = p.d.team.length * 8 + 4;
     for (const s of [1, -1]) { const b = s > 0 ? [p.px + 8, p.px + 8 + w, p.py - 7, p.py + 7] : [p.px - 8 - w, p.px - 8, p.py - 7, p.py + 7];
       if (b[0] >= m.l && b[1] <= W && !used.some((u) => b[0] < u[1] && b[1] > u[0] && b[2] < u[3] && b[3] > u[2])) { used.push(b); p.s = s; break; } } });
-  const tip = pc.tip(el), g = svg.append('g').selectAll('g').data(pts.reverse()).join('g').attr('transform', (p) => `translate(${p.px},${p.py})`);
+  const tip = pc.tip(el), g = svg.append('g').selectAll('g').data(pts.reverse()).join('g').attr('transform', (p) => `translate(${p.px},${p.py})`).style('cursor', 'pointer').on('click', (ev, p) => { location.href = teamUrl(p.d.posteam || p.d.team); });
   g.append('circle').attr('r', (p) => (p.dal ? 7 : 4)).style('fill', (p) => (p.dal ? 'var(--c-dal)' : 'var(--cds-chart-muted)'));
   g.filter((p) => p.s).append('text').attr('class', (p) => (p.dal ? 'val' : 'lab')).attr('x', (p) => 9 * p.s).attr('y', 4).attr('text-anchor', (p) => (p.s > 0 ? 'start' : 'end')).style('font-weight', (p) => (p.dal ? 600 : null)).text((p) => p.d.team);
   g.append('circle').attr('r', 12).style('fill', 'transparent').on('pointerenter pointermove', (ev, p) => pc.showTip(tip, el, ev, p.d.team, [['Overall', pc.fmt.epa(p.d.vs_exp) + ' (' + pc.ord(p.d.vs_exp_rank) + ')'], ['Pass', pc.fmt.epa(p.d.pass_vs) + ' (' + pc.ord(p.d.pass_vs_rank) + ')'], ['Run', pc.fmt.epa(p.d.run_vs) + ' (' + pc.ord(p.d.run_vs_rank) + ')']])).on('pointerleave', () => { tip.hidden = true; });
 });
 dash.draw('weeks_tbody', (el) => pc.table(el, 'def_weeks', 12, () => pc.weeks(), (tr, d) => {
   tr.className = 'click' + (+d.week === pc.selWeek() ? ' sel' : ''); tr.onclick = () => pc.pick(d.week);
-  pc.cell(tr, 'Week ' + d.week + ' vs ' + d.opp, 'l'); pc.cell(tr, d.caller, 'l'); pc.cell(tr, d.plays); pc.cell(tr, pc.f(d.epa, 'epa')); pc.cell(tr, pc.f(d.vs_exp, 'epa'), pc.tone(d.vs_exp)); pc.cell(tr, pc.ord(d.vs_exp_rank));
+  pc.cell(tr, 'Week ' + d.week + ' vs ' + d.opp, 'l'); if (!document.getElementById('caller-th').hidden) pc.cell(tr, d.caller || '—', 'l'); pc.cell(tr, d.plays); pc.cell(tr, pc.f(d.epa, 'epa')); pc.cell(tr, pc.f(d.vs_exp, 'epa'), pc.tone(d.vs_exp)); pc.cell(tr, pc.ord(d.vs_exp_rank));
   pc.cell(tr, pc.f(d.pass_vs, 'epa'), pc.tone(d.pass_vs)); pc.cell(tr, pc.f(d.run_vs, 'epa'), pc.tone(d.run_vs)); pc.cell(tr, d.series_vs == null ? '—' : d3.format('+.1f')(d.series_vs)); pc.cell(tr, d.bigs); pc.cell(tr, d.takeaways); pc.cell(tr, d.charted >= d.passes / 2 ? pc.f(d.blitz, 'pct') : '—');
 }));
 </script>
