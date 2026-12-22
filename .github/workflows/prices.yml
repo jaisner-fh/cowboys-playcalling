@@ -1,0 +1,42 @@
+name: Price log
+
+on:
+  schedule:
+    - cron: '20 17,23 * * *'   # 11:20 AM and 5:20 PM Central, every day
+    - cron: '20 20 * * 0'      # Sunday 2:20 PM Central, before the late games
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: weekly-grade          # never runs at the same time as the weekly grade
+  cancel-in-progress: false
+
+jobs:
+  log:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install pandas==3.0.5
+      - name: Log prices and grade finished picks
+        env:
+          SEASON: 2026
+        run: |
+          python pipeline/prices.py data docs/data $SEASON
+          python pipeline/track.py data docs/data $SEASON
+      - name: Save
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data
+          if git diff --cached --quiet; then
+            echo "Nothing new."
+          else
+            git commit -m "Price log $(date -u +%Y-%m-%dT%H:%MZ)"
+            git push
+          fi
