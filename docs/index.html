@@ -104,16 +104,18 @@ footer a { color: inherit; }
 .pc-top .pc-nav { margin: 0; }
 .pc-top .dash-select { font-weight: 600; min-height: 40px; max-width: 100%; }
 </style>
+<style>@media (max-width: 430px) { .pc-nav { gap: 6px; } .pc-nav a { padding: 8px 10px; font-size: 14px; } }</style>
 </head>
 <body>
 <div class="wrap">
-<div class="pc-top"><nav class="pc-nav" aria-label="Pages"><a href="index.html" aria-current="page">Offense</a><a href="defense.html">Defense</a><a href="scores.html">Scores</a></nav><select class="dash-select" id="team-pick" aria-label="Pick a team"></select></div>
+<div class="pc-top"><nav class="pc-nav" aria-label="Pages"><a href="index.html" aria-current="page">Offense</a><a href="defense.html">Defense</a><a href="scores.html">Scores</a><a href="callers.html">Callers</a></nav><select class="dash-select" id="team-pick" aria-label="Pick a team"></select></div>
 <div class="pc">
   <header class="pc-head" id="top">
     <p class="pc-kicker">Weekly report card</p>
     <h1>{Nick} Play-Calling Grade</h1>
     <p class="pc-lede">Through <b data-draw="latest_game">—</b>, {team} {ranks} <b data-draw="rank" data-field="epa_per_play_rank">—</b> in EPA per play and <b data-draw="rank" data-field="call_value_rank">—</b> in play-call value. <span data-draw="lede_pick"></span></p>
     <p class="pc-sub">Every snap's result is split three ways: the situation (down, distance, field position, score, clock and both teams' recent form), the call (what {team's} choice of run or pass, shotgun or under center, was expected to add over the league's typical call in that spot), and execution (what the players gained beyond what the call was expected to gain).</p>
+    <p class="pc-stamp" data-draw="called_by"></p>
     <p class="pc-stamp" data-draw="stamp">—</p>
   </header>
 
@@ -351,6 +353,11 @@ pc.emptyRow = (el, text, n) => { const tr = document.createElement('tr'); pc.cel
 
 /* header */
 dash.draw('latest_game', (el) => { const w = pc.weeks(); el.textContent = w.length ? 'Week ' + w[w.length - 1].week + ' vs ' + w[w.length - 1].defteam : '—'; });
+dash.draw('called_by', (el) => {
+  const r = dash.data('off_callers'); if (r.status !== 'ok' || !r.data.length) { el.textContent = ''; return; }
+  const a = r.data, wk = (d) => (d.first === d.last ? 'Week ' + d.first : 'Weeks ' + d.first + '–' + d.last);
+  el.textContent = 'Plays called by ' + (a.length === 1 ? a[0].caller : a.map((d) => d.caller + ' (' + wk(d) + ')').join(' and ')) + '.';
+});
 dash.draw('stamp', (el) => {
   const r = dash.data('meta'); if (r.status !== 'ok') { el.textContent = ''; return; }
   el.textContent = 'Updated ' + d3.utcFormat('%b %-d, %Y')(new Date(r.data.built)) + '. League games graded through Week ' + r.data.league_through_week + '. Ranks are out of 32 offenses.';

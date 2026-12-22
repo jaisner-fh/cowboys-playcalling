@@ -3,7 +3,7 @@
 (function () {
   const store = {}, calcs = {}, draws = {}, listeners = [];
   let params = {};
-  const FILES = window.DASH_FILES || ['meta', 'season'], TEAM_FILES = window.DASH_TEAM_FILES || ['team_weeks', 'pattern', 'by_down', 'costly_calls', 'game_calls', 'team_fourth', 'team_decisions', 'run_by_down'];
+  const FILES = window.DASH_FILES || ['meta', 'season'], TEAM_FILES = window.DASH_TEAM_FILES || ['team_weeks', 'pattern', 'by_down', 'costly_calls', 'game_calls', 'team_fourth', 'team_decisions', 'run_by_down', 'off_callers'];
   FILES.concat(TEAM_FILES).forEach((f) => { store[f] = { status: 'loading', data: [] }; });
 
   function runAll() {

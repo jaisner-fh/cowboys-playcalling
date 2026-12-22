@@ -42,7 +42,13 @@ The pages open on Dallas. The menu at the top switches to any team, and the link
 
 It has no call grade. Models of the blitz, rush and box choice were tested out of sample (train 2022-24, score 2025-26) and predicted results slightly worse than ignoring the choice, so the page grades results and only describes tendencies.
 
-Defensive play-callers are listed in `CALLERS` at the top of `pipeline/defense.py`. Update it when one changes. A team that isn't listed gets every section except the play-caller comparison.
+The play-callers it compares come from `pipeline/callers.py`, described below.
+
+## Callers page
+
+`docs/callers.html` lists everyone who has called plays this season, offense and defense, with a grade, a 90% range and every midseason change. The names come from [Sam Hoppen's public file](https://github.com/samhoppen/NFL_public), pulled fresh each week. If it is wrong or late, add a line to `FIXES` at the top of `pipeline/callers.py`. `pipeline/callers_backup.csv` is used only when the download fails.
+
+The grades describe a season, not a coach's ability: across 2020 to 2026, call value for the same caller on the same team had a 0.01 correlation from one year to the next.
 
 ## Scores page
 
@@ -82,10 +88,11 @@ cd docs && python -m http.server 8000   # then open http://localhost:8000
 | `pipeline/defense.py` | The defensive report card and its data files |
 | `pipeline/scores.py` | Projected scores, team ratings and the running record |
 | `docs/index.html`, `docs/defense.html`, `docs/scores.html` | The pages |
+| `pipeline/callers.py` | Who calls plays for each team, and the callers page's grades |
 | `docs/teams.js` | Team names and the team menu |
 
 ## Next season
 
-Before Week 1 of 2027: add the 2027 callers to `CALLERS` in `defense.py`, change `SEASON` in `run_weekly.sh` and the year ranges in `build_snaps.py`, `build_fourth.py` and `call_value.py` (train through 2026, score 2027), run `call_value.py` in `test` mode on the season just finished to reset the calibration offsets at the top of the scoring step, and bump the cache key in the workflow.
+Before Week 1 of 2027: clear old lines from `FIXES` in `callers.py`, change `SEASON` in `run_weekly.sh` and the year ranges in `build_snaps.py`, `build_fourth.py` and `call_value.py` (train through 2026, score 2027), run `call_value.py` in `test` mode on the season just finished to reset the calibration offsets at the top of the scoring step, and bump the cache key in the workflow.
 
 Data: [nflverse](https://github.com/nflverse/nflverse-data).

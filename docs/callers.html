@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NFL Play Callers</title>
+<meta name="description" content="Every NFL play caller this season, on offense and defense, graded with an error range, plus every midseason change.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --color-fg: #1d2129; --color-fg-muted: #5c6370; --color-bg: #f6f5f1; --color-panel: #ffffff; --color-border-line: #e3e1da;
+  --color-ok: #1f7a4d; --color-warn: #a86a00; --color-bad: #b3261e;
+  --c-dal: #003594; --c-2: #869397; --c-3: #7a5c99;
+  --font-anthropic-sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-anthropic-serif: "Source Serif 4", Georgia, serif;
+  --cds-font-size-caption: 12.5px; --cds-font-size-body: 15px; --cds-font-size-heading: 19px; --cds-font-size-title: 30px; --cds-font-weight-medium: 600;
+  --cds-gap-xs: 4px; --cds-gap-sm: 8px; --cds-gap-md: 14px; --cds-gap-lg: 22px; --cds-gap-xl: 36px;
+  --cds-pad-xs: 4px; --cds-pad-sm: 8px; --cds-pad-md: 12px; --cds-pad-lg: 18px; --cds-pad-xl: 28px; --cds-radius: 10px;
+  --cds-chart-muted: #c4c8cc; --cds-chart-grid: #ecebe6; --cds-chart-axis: #c9c7bf; --cds-chart-reference: #8f949b;
+  --cds-text-secondary: #5c6370; --cds-surface-popover: #ffffff; --cds-border: #dcdad3; --cds-shadow-popover: 0 6px 20px rgba(0,0,0,.12);
+}
+@media (max-width: 420px) { .pc-tiles { grid-template-columns: 1fr 1fr; gap: 10px; } .pc-tile { padding: 12px !important; } .pc-tile .big { font-size: 24px !important; } .pc-tile .note { display: none; } }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-fg: #e8e9ec; --color-fg-muted: #a2a8b2; --color-bg: #131518; --color-panel: #1b1e23; --color-border-line: #2c3037;
+    --color-ok: #4cc38a; --color-warn: #e0a640; --color-bad: #ff7b72;
+    --c-dal: #6ea2ff; --c-2: #8b969b;
+    --cds-chart-muted: #4a5058; --cds-chart-grid: #262a30; --cds-chart-axis: #3a3f47; --cds-chart-reference: #7d838c;
+    --cds-text-secondary: #a2a8b2; --cds-surface-popover: #22262c; --cds-border: #353a42; --cds-shadow-popover: 0 6px 20px rgba(0,0,0,.5);
+  }
+}
+:root[data-theme="dark"] {
+  --color-fg: #e8e9ec; --color-fg-muted: #a2a8b2; --color-bg: #131518; --color-panel: #1b1e23; --color-border-line: #2c3037;
+  --color-ok: #4cc38a; --color-warn: #e0a640; --color-bad: #ff7b72; --c-dal: #6ea2ff; --c-2: #8b969b;
+  --cds-chart-muted: #4a5058; --cds-chart-grid: #262a30; --cds-chart-axis: #3a3f47; --cds-chart-reference: #7d838c;
+  --cds-text-secondary: #a2a8b2; --cds-surface-popover: #22262c; --cds-border: #353a42; --cds-shadow-popover: 0 6px 20px rgba(0,0,0,.5);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--color-bg); color: var(--color-fg); font-family: var(--font-anthropic-sans); font-size: var(--cds-font-size-body); }
+.wrap { max-width: 1120px; margin: 0 auto; padding: var(--cds-pad-xl) 16px 64px; }
+.pc { display: flex; flex-direction: column; gap: var(--cds-gap-xl); }
+.pc-head h1 { font-family: var(--font-anthropic-serif); font-weight: 600; font-size: 36px; margin: 0 0 var(--cds-gap-sm); letter-spacing: -0.01em; }
+.pc-kicker { font-size: var(--cds-font-size-caption); text-transform: uppercase; letter-spacing: .08em; color: var(--c-dal); font-weight: 600; margin: 0 0 var(--cds-gap-xs); }
+.pc-lede { font-size: 18px; max-width: 68ch; margin: 0 0 var(--cds-gap-sm); line-height: 1.5; }
+.pc-sub { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); max-width: 78ch; margin: 0; line-height: 1.55; }
+.pc-stamp { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: var(--cds-gap-sm) 0 0; }
+.pc-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: var(--cds-gap-md); }
+.pc-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; }
+.pc-tile .lbl { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0 0 var(--cds-gap-xs); }
+.pc-tile .big { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; margin: 0; }
+.pc-tile .rk { font-size: var(--cds-font-size-body); margin: var(--cds-gap-xs) 0 0; font-variant-numeric: tabular-nums; }
+.pc-tile .rk b { font-weight: var(--cds-font-weight-medium); }
+.pc-tile .rk.good b { color: var(--color-ok); } .pc-tile .rk.bad b { color: var(--color-bad); }
+.pc-tile .note { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: var(--cds-gap-xs) 0 0; line-height: 1.4; }
+.pc-sec h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-xs); }
+.pc-sec > .pc-sub { margin-bottom: var(--cds-gap-md); }
+.pc-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: var(--cds-gap-xl) var(--cds-gap-md); }
+.pc-chart { position: relative; min-height: 220px; }
+.pc-chart svg { display: block; width: 100%; overflow: visible; }
+.pc-chart .axis text, .pc-chart .lab { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); }
+.pc-chart .axis path, .pc-chart .axis line { stroke: var(--cds-chart-axis); }
+.pc-chart .grid line { stroke: var(--cds-chart-grid); }
+.pc-chart .ref { stroke: var(--cds-chart-reference); stroke-dasharray: 3 3; }
+.pc-chart .val { fill: var(--color-fg); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); font-variant-numeric: tabular-nums; }
+.pc-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: 8px; padding: var(--cds-pad-sm) var(--cds-pad-md); font-size: var(--cds-font-size-caption); color: var(--color-fg); white-space: nowrap; z-index: 2; }
+.pc-tip .t { font-weight: var(--cds-font-weight-medium); margin-bottom: 2px; }
+.pc-tip .m { color: var(--cds-text-secondary); }
+.pc-legend { display: flex; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0 0 var(--cds-gap-sm); }
+.pc-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.pc-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; }
+.pc-legend .sw-dal { background: var(--c-dal); } .pc-legend .sw-lg { background: var(--cds-chart-muted); }
+.pc-tablewrap { overflow-x: auto; }
+.pc-table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.pc-table th { text-align: right; font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); white-space: nowrap; vertical-align: bottom; }
+.pc-table td { text-align: right; padding: 6px var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+.pc-table th.l, .pc-table td.l { text-align: left; }
+.pc-table td.wrap { white-space: normal; min-width: 260px; color: var(--color-fg-muted); }
+.pc-table td.good { color: var(--color-ok); } .pc-table td.bad { color: var(--color-bad); }
+.pc-table tr.sel td { background: color-mix(in srgb, var(--c-dal) 9%, transparent); }
+.pc-table tbody tr.click { cursor: pointer; }
+.pc-err { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.pc-game { border-top: 3px solid var(--c-dal); }
+.pc-game-head { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); align-items: center; justify-content: space-between; margin-bottom: var(--cds-gap-md); }
+.pc-game-head h2 { margin: 0; font-family: var(--font-anthropic-serif); font-size: 26px; font-weight: 600; }
+.dash-select { font: inherit; font-size: var(--cds-font-size-body); color: var(--color-fg); background-color: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: 8px; padding: 6px 10px; }
+.pc-game .pc-tiles { margin-bottom: var(--cds-gap-lg); }
+.pc-game .pc-tile { padding: var(--cds-pad-md) var(--cds-pad-lg); }
+.pc-game .pc-tile .big { font-size: 26px; }
+.pc-game h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: var(--cds-gap-lg) 0 var(--cds-gap-sm); }
+.pc-game .summary { font-size: var(--cds-font-size-body); line-height: 1.55; max-width: 78ch; margin: 0 0 var(--cds-gap-md); }
+.pc-notes summary { cursor: pointer; font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); }
+.pc-notes p { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); line-height: 1.6; max-width: 80ch; }
+footer { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin-top: var(--cds-gap-xl); }
+footer a { color: inherit; }
+.pc-nav { display: flex; gap: 8px; margin: 0 0 var(--cds-gap-lg); }
+.pc-nav a { color: var(--color-fg-muted); text-decoration: none; font-weight: 600; padding: 8px 14px; border: 1px solid var(--color-border-line); border-radius: 8px; background: var(--color-panel); }
+.pc-nav a[aria-current] { color: var(--c-dal); border-color: var(--c-dal); }
+.sc-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+.sc-head h2 { margin: 0; }
+.sc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: var(--cds-gap-md); }
+.sc-card { padding: 14px 16px; display: flex; flex-direction: column; }
+.sc-card.dal { border-color: var(--c-dal); }
+.sc-top { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; color: var(--color-fg-muted); margin-bottom: 8px; }
+.sc-top b { color: var(--color-warn); font-weight: 600; }
+.sc-team { display: grid; grid-template-columns: 1fr auto 52px; gap: 12px; align-items: baseline; font-variant-numeric: tabular-nums; padding: 2px 0; color: var(--color-fg-muted); }
+.sc-team .n { font-size: 17px; font-weight: 600; } .sc-team .n small { font-weight: 400; font-size: 12.5px; margin-left: 6px; color: var(--color-fg-muted); }
+.sc-team .p { font-family: var(--font-anthropic-serif); font-size: 26px; line-height: 1.15; } .sc-team .w { text-align: right; font-size: 13.5px; }
+.sc-team.win { color: var(--color-fg); }
+.sc-cmp { border-top: 1px solid var(--color-border-line); margin-top: 10px; padding-top: 8px; display: grid; grid-template-columns: auto 1fr 1fr; gap: 3px 12px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.sc-cmp .h { color: var(--color-fg-muted); }
+.sc-final { font-size: 13px; margin: 8px 0 0; } .sc-final .good { color: var(--color-ok); } .sc-final .bad { color: var(--color-bad); }
+.sc-sort { background: none; border: 0; font: inherit; color: inherit; cursor: pointer; padding: 6px 0; font-weight: 600; }
+.sc-sort[aria-pressed="true"] { color: var(--c-dal); }
+.pc-table.big { font-size: 13.5px; }
+.pc-table tr.dal td { background: color-mix(in srgb, var(--c-dal) 9%, transparent); }
+@media (max-width: 480px) { .pc-table.big td, .pc-table.big th { padding-left: 6px; padding-right: 6px; } }
+.cl-t td.l a { color: inherit; font-weight: 600; text-underline-offset: 3px; }
+.cl-t td.l small { display: block; color: var(--color-fg-muted); font-size: 12.5px; margin-top: 1px; }
+.cl-t td { vertical-align: middle; }
+.cl-t tr.few td { opacity: .6; }
+.cl-t svg { display: block; width: 130px; height: 20px; }
+.cl-note { max-width: 78ch; line-height: 1.55; margin: 0; }
+@media (max-width: 480px) { .cl-t svg { width: 92px; } .cl-t td.l { white-space: normal; min-width: 118px; } }
+@media (max-width: 430px) { .pc-nav { gap: 6px; } .pc-nav a { padding: 8px 10px; font-size: 14px; } }
+</style>
+<script src="teams.js"></script>
+</head>
+<body>
+<div class="wrap">
+<nav class="pc-nav" aria-label="Pages"><a href="index.html">Offense</a><a href="defense.html">Defense</a><a href="scores.html">Scores</a><a href="callers.html" aria-current="page">Callers</a></nav>
+<div class="pc">
+  <header class="pc-head">
+    <p class="pc-kicker">All 32 teams</p>
+    <h1>NFL Play Callers</h1>
+    <p class="pc-lede" id="lede">Loading the latest numbers.</p>
+    <p class="pc-stamp" id="stamp"></p>
+  </header>
+  <section class="pc-card">
+    <p class="cl-note"><b>These are season grades, not a talent ranking.</b> From 2020 to 2026, how an offensive caller graded one year said nothing about how he graded the next year with the same team (correlation 0.01 across 106 cases). Defenses carried over more (0.34 across 114), but that includes the players. The bar shows the 90% range from resampling each caller's games. If it crosses the center line, he can't be told apart from average. With this many callers, expect about three on each list to look different by luck alone.</p>
+  </section>
+  <section class="pc-sec">
+    <h2>Offense</h2>
+    <p class="pc-sub">Call value: the EPA per play the choice of run or pass and formation was expected to add over the league's typical call in the same spot. Higher is better. EPA and execution show what the offense did with the calls.</p>
+    <div class="pc-card pc-tablewrap"><table class="pc-table big cl-t"><thead><tr><th>#</th><th class="l">Caller</th><th>Call value</th><th class="l">90% range</th><th>EPA per play</th><th>Execution</th></tr></thead><tbody id="off"></tbody></table></div>
+  </section>
+  <section class="pc-sec">
+    <h2>Defense</h2>
+    <p class="pc-sub">EPA allowed per play against what an average defense would allow in the same spots against the same offenses. Lower is better, and the bars are flipped so right is always better. This grades the whole defense while he called it, players included, because the calls alone couldn't be graded reliably.</p>
+    <div class="pc-card pc-tablewrap"><table class="pc-table big cl-t"><thead><tr><th>#</th><th class="l">Caller</th><th>Vs expected</th><th class="l">90% range</th><th>Pass</th><th>Run</th></tr></thead><tbody id="def"></tbody></table></div>
+  </section>
+  <section class="pc-sec">
+    <h2>Midseason changes</h2>
+    <p class="pc-sub">Each team's grade before and after a new caller took over, on the same scales as above. "Clear" means the 90% range on the change doesn't include zero.</p>
+    <div class="pc-card pc-tablewrap"><table class="pc-table big cl-t"><thead><tr><th class="l">Change</th><th class="l">Side</th><th>From</th><th>Before</th><th>After</th><th class="l">Read</th></tr></thead><tbody id="chg"></tbody></table></div>
+  </section>
+  <footer>Play callers from <a href="https://github.com/samhoppen/NFL_public">Sam Hoppen's public file</a>, checked against news reports, with one correction (Washington's defense). Game data: <a href="https://github.com/nflverse/nflverse-data">nflverse</a>. Fumbles, injuries and opponents move these numbers, so read small gaps lightly.</footer>
+</div>
+</div>
+<script>
+(async () => {
+  const $ = (i) => document.getElementById(i), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  let d; try { const r = await fetch('data/callers.json', { cache: 'no-cache' }); if (!r.ok) throw 0; d = await r.json(); } catch (e) { $('lede').textContent = 'The play callers could not be loaded. Try refreshing the page.'; return; }
+  const ab = (t) => t === 'LA' ? 'LAR' : t, f = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(3), wk = (r) => r.first === r.last ? 'Week ' + r.first : 'Weeks ' + r.first + '–' + r.last;
+  const split = (rows, t) => rows.filter((r) => r.team === t).length > 1;
+  const clear = (a) => a.filter((r) => r.read === 'better' || r.read === 'worse').length, ranked = (a) => a.filter((r) => r.rank).length;
+  $('lede').textContent = 'Through Week ' + d.week + ', ' + clear(d.offense) + ' of ' + ranked(d.offense) + ' offensive callers and ' + clear(d.defense) + ' of ' + ranked(d.defense) + ' defensive callers can be told apart from average. The rest are too close to call.';
+  $('stamp').textContent = 'Callers with fewer than ' + d.min_games + ' games are listed at the bottom without a rank. Tap a name to open his team.';
+  const NS = 'http://www.w3.org/2000/svg';
+  function bar(r, lim, low) {
+    const s = document.createElementNS(NS, 'svg'), x = (v) => 65 + 62 * Math.max(-1, Math.min(1, v / lim)) * (low ? -1 : 1), add = (t, a) => { const e = document.createElementNS(NS, t); Object.entries(a).forEach(([k, v]) => e.setAttribute(k, v)); s.append(e); };
+    const col = r.read === 'better' ? 'var(--color-ok)' : r.read === 'worse' ? 'var(--color-bad)' : 'var(--c-2)', a = x(r.lo), b = x(r.hi);
+    s.setAttribute('viewBox', '0 0 130 20'); s.setAttribute('role', 'img'); s.setAttribute('aria-label', '90% range ' + f(r.lo) + ' to ' + f(r.hi));
+    add('line', { x1: 65, x2: 65, y1: 1, y2: 19, style: 'stroke:var(--cds-chart-reference);stroke-width:1' });
+    add('line', { x1: Math.min(a, b), x2: Math.max(a, b), y1: 10, y2: 10, style: 'stroke:' + col + ';stroke-width:5;opacity:.35;stroke-linecap:round' });
+    add('circle', { cx: x(r.grade), cy: 10, r: 4.5, style: 'fill:' + col }); return s;
+  }
+  function table(id, rows, cols, page, low) {
+    const lim = Math.max(...rows.filter((r) => r.rank).flatMap((r) => [Math.abs(r.lo), Math.abs(r.hi)]));
+    rows.forEach((r) => {
+      const tr = el('tr', (r.team === TEAM.id ? 'dal ' : '') + (r.rank ? '' : 'few')); tr.append(el('td', null, r.rank || '—'));
+      const n = el('td', 'l'), a = el('a', null, r.caller); a.href = teamUrl(r.team, page); n.append(a, el('small', null, ab(r.team) + ', ' + (split(rows, r.team) ? wk(r) + ', ' : '') + r.games + (r.games === 1 ? ' game' : ' games'))); tr.append(n);
+      tr.append(el('td', r.read === 'better' ? 'good' : r.read === 'worse' ? 'bad' : '', f(r.grade))); const b = el('td', 'l'); b.append(bar(r, lim, low)); tr.append(b);
+      cols.forEach((k) => tr.append(el('td', null, r[k] == null ? '—' : f(r[k])))); $(id).append(tr);
+    });
+  }
+  table('off', d.offense, ['epa', 'execution'], 'index.html', false); table('def', d.defense, ['pass_vs', 'run_vs'], 'defense.html', true);
+  d.changes.forEach((c) => {
+    const good = c.side === 'Offense' ? c.diff > 0 : c.diff < 0, sure = c.lo > 0 || c.hi < 0, tr = el('tr', c.team === TEAM.id ? 'dal' : ''), n = el('td', 'l'), a = el('a', null, ab(c.team) + ': ' + c.new); a.href = teamUrl(c.team, c.side === 'Offense' ? 'index.html' : 'defense.html');
+    n.append(a, el('small', null, 'for ' + c.old)); tr.append(n, el('td', 'l', c.side), el('td', null, 'Week ' + c.week), el('td', null, f(c.before) + ' (' + c.old_games + ')'), el('td', null, f(c.after) + ' (' + c.new_games + ')'));
+    tr.append(el('td', 'l ' + (sure ? (good ? 'good' : 'bad') : ''), sure ? (good ? 'Clearly better' : 'Clearly worse') : c.new_games < d.min_games ? 'Too few games' : Math.abs(c.diff) < (c.side === 'Offense' ? 0.002 : 0.02) ? 'About the same' : (good ? 'Better, not clear' : 'Worse, not clear'))); $('chg').append(tr);
+  });
+})();
+</script>
+</body>
+</html>

@@ -7,9 +7,15 @@ Args: snaps.parquet  data_dir  site_data_dir  [test]"""
 import sys, os, json, pandas as pd, numpy as np, warnings; warnings.filterwarnings('ignore')
 from sklearn.ensemble import HistGradientBoostingRegressor as HR, HistGradientBoostingClassifier as HC
 SNAPS, RAW, OUT = sys.argv[1:4]; TEST = len(sys.argv) > 4 and sys.argv[4] == 'test'
-# defensive play-callers by team and season: (name, first week, last week). Update when a caller changes.
-# A team that isn't listed gets every section except the play-caller comparison.
-CALLERS = {'DAL': {2025: [('Matt Eberflus', 1, 18)], 2026: [('Christian Parker', 1, 10), ('Mike Pettine', 11, 18)]}}
+# defensive play-callers by team and season: (name, first week, last week), from callers.py
+CALLERS = {}
+_c = pd.read_csv(f'{RAW}/callers.csv').sort_values(['team', 'season', 'week'])
+for (t_, s_), z_ in _c[_c.week <= 18].groupby(['team', 'season']):
+    runs = []
+    for w_, n_ in zip(z_.week, z_.def_play_caller):
+        if runs and runs[-1][0] == n_: runs[-1][2] = w_
+        else: runs.append([n_, w_, w_])
+    CALLERS.setdefault(t_, {})[int(s_)] = [tuple(r) for r in runs]
 a = pd.read_parquet(SNAPS); a = a[a.down <= 3].copy()
 season = int(a.season.max()); prev = season - 1
 a['play_id'] = a.play_id.astype(float); a['ytg'] = a.ydstogo.clip(1, 20)
@@ -87,14 +93,14 @@ def build(TEAM):
       for n, lo, hi in MINE.get(s, []):
           z = cur[(cur.season == s) & (cur.defteam == TEAM) & cur.week.between(lo, hi)]
           if z.empty: continue
-          gg = z.groupby('game_id').vs.agg(['sum', 'count']).values; games[n] = gg
+          gg = z.groupby('game_id').vs.agg(['sum', 'count']).values; games[s, n] = gg
           ix = rng.integers(0, len(gg), (4000, len(gg))); bs = gg[ix, 0].sum(1) / gg[ix, 1].sum(1)
           q = fc[(fc.season == s) & (fc.defteam == TEAM) & fc.week.between(lo, hi)]
           rows.append(dict(caller=n, season=s, first_week=int(z.week.min()), last_week=int(z.week.max()), games=len(gg), lo=np.percentile(bs, 5), hi=np.percentile(bs, 95),
                            would_rank=int((lgt.drop(TEAM) < z.vs.mean()).sum() + 1), **stats(z, q)))
   callers = pd.DataFrame(rows); change = None
-  if len(MINE.get(season, [])) == 2 and all(n in games for n, _, _ in MINE[season]):
-      A, B = (games[n] for n, _, _ in MINE[season]); d = []
+  if len(MINE.get(season, [])) == 2 and all((season, n) in games for n, _, _ in MINE[season]):
+      A, B = (games[season, n] for n, _, _ in MINE[season]); d = []
       for _ in range(4000):
           x, y = A[rng.integers(0, len(A), len(A))], B[rng.integers(0, len(B), len(B))]; d.append(y[:, 0].sum() / y[:, 1].sum() - x[:, 0].sum() / x[:, 1].sum())
       change = dict(old=MINE[season][0][0], new=MINE[season][1][0], diff=B[:, 0].sum() / B[:, 1].sum() - A[:, 0].sum() / A[:, 1].sum(), lo=np.percentile(d, 5), hi=np.percentile(d, 95))

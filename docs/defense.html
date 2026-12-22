@@ -107,10 +107,11 @@ footer a { color: inherit; }
 .pc-top .pc-nav { margin: 0; }
 .pc-top .dash-select { font-weight: 600; min-height: 40px; max-width: 100%; }
 </style>
+<style>@media (max-width: 430px) { .pc-nav { gap: 6px; } .pc-nav a { padding: 8px 10px; font-size: 14px; } }</style>
 </head>
 <body>
 <div class="wrap">
-<div class="pc-top"><nav class="pc-nav" aria-label="Pages"><a href="index.html">Offense</a><a href="defense.html" aria-current="page">Defense</a><a href="scores.html">Scores</a></nav><select class="dash-select" id="team-pick" aria-label="Pick a team"></select></div>
+<div class="pc-top"><nav class="pc-nav" aria-label="Pages"><a href="index.html">Offense</a><a href="defense.html" aria-current="page">Defense</a><a href="scores.html">Scores</a><a href="callers.html">Callers</a></nav><select class="dash-select" id="team-pick" aria-label="Pick a team"></select></div>
 <div class="pc">
   <header class="pc-head">
     <p class="pc-kicker">Weekly report card</p>
@@ -263,7 +264,7 @@ dash.draw('caller_note', (el) => {
   let s = 'EPA allowed vs expected for each caller. The line is the 90% range from resampling games. ';
   const c = m.change;
   if (c) {
-    const n = r.find((d) => d.caller === c.new).games, sure = c.lo > 0 || c.hi < 0, last = (x) => x.split(' ').pop();
+    const n = r.find((d) => d.caller === c.new && d.season === m.season).games, sure = c.lo > 0 || c.hi < 0, last = (x) => x.split(' ').pop();
     s += Math.abs(c.diff) < 0.02 ? `Since ${last(c.new)} took over for ${last(c.old)}, the defense has played at about the same level. `
       : `The defense has allowed ${d3.format('.3f')(Math.abs(c.diff))} ${c.diff < 0 ? 'less' : 'more'} EPA per play under ${last(c.new)} than under ${last(c.old)}. `;
     s += sure ? 'That gap is bigger than game-to-game noise.' : `With only ${n} games under ${last(c.new)}, the true change could run from ${d3.format('+.2f')(c.lo)} to ${d3.format('+.2f')(c.hi)}.`;
