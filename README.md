@@ -58,6 +58,14 @@ The Style section comes from `pipeline/styles.py`: motion, play action, shotgun,
 
 Picks are saved in `docs/data/scores_log.json` and stop changing at kickoff. That file is the running record. Don't replace it with an older copy when uploading files by hand.
 
+### Price log and pick record
+
+`pipeline/prices.py` logs what each upcoming game costs to bet, in `docs/data/prices/`: sportsbook lines from nflverse whenever they move, and Kalshi's bid and ask on winners, spreads and totals every run. The Price log workflow (`.github/workflows/prices.yml`) runs it twice a day and once more on Sunday afternoons. DraftKings Predictions has no public feed that we know of, so its prices are logged by hand.
+
+`pipeline/track.py` grades every pick by type of bet at the line and odds from when it was saved, and writes `model_record.json` (the table on the Scores page) and `model_picks.csv` (one row per pick). Picks saved before kickoff are kept apart from weeks filled in later.
+
+The files in `docs/data/prices/` only grow. Don't replace them with older copies.
+
 ## Setup (one time)
 
 1. Create a new repository on GitHub (public, so Pages is free) and upload everything in this folder. Keep the `.github` folder.
@@ -89,6 +97,8 @@ cd docs && python -m http.server 8000   # then open http://localhost:8000
 | `pipeline/export_site.py` | Writes the JSON files the page reads into `docs/data/` |
 | `pipeline/defense.py` | The defensive report card and its data files |
 | `pipeline/scores.py` | Projected scores, team ratings and the running record |
+| `pipeline/prices.py` | The price log |
+| `pipeline/track.py` | Grades every pick by type of bet |
 | `docs/index.html`, `docs/defense.html`, `docs/scores.html` | The pages |
 | `pipeline/callers.py` | Who calls plays for each team, and the callers page's grades |
 | `pipeline/styles.py` | Style profiles for the callers page |
@@ -96,6 +106,6 @@ cd docs && python -m http.server 8000   # then open http://localhost:8000
 
 ## Next season
 
-Before Week 1 of 2027: clear old lines from `FIXES` in `callers.py`, change `SEASON` in `run_weekly.sh` and the year ranges in `build_snaps.py`, `build_fourth.py` and `call_value.py` (train through 2026, score 2027), run `call_value.py` in `test` mode on the season just finished to reset the calibration offsets at the top of the scoring step, and bump the cache key in the workflow.
+Before Week 1 of 2027: clear old lines from `FIXES` in `callers.py`, change `SEASON` in `run_weekly.sh` and `prices.yml` and the year ranges in `build_snaps.py`, `build_fourth.py` and `call_value.py` (train through 2026, score 2027), run `call_value.py` in `test` mode on the season just finished to reset the calibration offsets at the top of the scoring step, and bump the cache key in the workflow.
 
 Data: [nflverse](https://github.com/nflverse/nflverse-data).

@@ -20,3 +20,5 @@ echo "== defense";      python $P/defense.py "$WORK/snaps.parquet" "$DATA" docs/
 python $P/callers.py page "$DATA" "$WORK/scored.parquet" docs/data
 python $P/styles.py "$DATA" docs/data $SEASON || echo "styles step failed; the other pages still update"
 echo "== scores";       python $P/scores.py "$DATA" docs/data $SEASON || echo "scores step failed; the other pages still update"
+echo "== prices";       python $P/prices.py "$DATA" docs/data $SEASON || echo "prices step failed; the other pages still update"
+echo "== pick record";  python $P/track.py "$DATA" docs/data $SEASON || echo "pick record step failed; the other pages still update"
