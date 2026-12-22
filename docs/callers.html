@@ -116,12 +116,23 @@ footer a { color: inherit; }
 .pc-table.big { font-size: 13.5px; }
 .pc-table tr.dal td { background: color-mix(in srgb, var(--c-dal) 9%, transparent); }
 @media (max-width: 480px) { .pc-table.big td, .pc-table.big th { padding-left: 6px; padding-right: 6px; } }
-.cl-t td.l a { color: inherit; font-weight: 600; text-underline-offset: 3px; }
-.cl-t td.l small { display: block; color: var(--color-fg-muted); font-size: 12.5px; margin-top: 1px; }
+.cl-t td.l a, .st-t td.l a { color: inherit; font-weight: 600; text-underline-offset: 3px; }
+.cl-t td.l small, .st-t td.l small { display: block; color: var(--color-fg-muted); font-size: 12.5px; margin-top: 1px; }
 .cl-t td { vertical-align: middle; }
 .cl-t tr.few td { opacity: .6; }
 .cl-t svg { display: block; width: 130px; height: 20px; }
 .cl-note { max-width: 78ch; line-height: 1.55; margin: 0; }
+.cl-jump { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 12px 0 0; font-size: 14px; }
+.cl-jump a { color: var(--c-dal); text-underline-offset: 3px; padding: 4px 0; }
+.st-ctl { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.st-ctl .dash-select { min-height: 40px; max-width: 100%; }
+.st-t td.h { text-align: center; min-width: 54px; border-left: 2px solid var(--color-panel); }
+.st-t th.h { text-align: center; }
+.st-t th.l .sc-sort { text-align: left; }
+.st-t tr.few td.h { opacity: .55; }
+.st-t td.l { min-width: 118px; } .st-t td.near { padding-left: 14px; }
+section { scroll-margin-top: 12px; }
+@media (max-width: 480px) { .st-t td.l { white-space: normal; } .st-t td.h { min-width: 44px; } .st-t th.h .sc-sort { font-size: 12.5px; } }
 @media (max-width: 480px) { .cl-t svg { width: 92px; } .cl-t td.l { white-space: normal; min-width: 118px; } }
 @media (max-width: 430px) { .pc-nav { gap: 6px; } .pc-nav a { padding: 8px 10px; font-size: 14px; } }
 </style>
@@ -136,21 +147,30 @@ footer a { color: inherit; }
     <h1>NFL Play Callers</h1>
     <p class="pc-lede" id="lede">Loading the latest numbers.</p>
     <p class="pc-stamp" id="stamp"></p>
+    <p class="cl-jump"><a href="#offense">Offense grades</a><a href="#style">Style</a><a href="#defense">Defense grades</a><a href="#changes">Midseason changes</a></p>
   </header>
   <section class="pc-card">
     <p class="cl-note"><b>These are season grades, not a talent ranking.</b> From 2020 to 2026, how an offensive caller graded one year said nothing about how he graded the next year with the same team (correlation 0.01 across 106 cases). Defenses carried over more (0.34 across 114), but that includes the players. The bar shows the 90% range from resampling each caller's games. If it crosses the center line, he can't be told apart from average. With this many callers, expect about three on each list to look different by luck alone.</p>
+    <p class="cl-note" style="margin-top:10px">What does follow a coach is <a href="#style" style="color:var(--c-dal)">his style</a>.</p>
   </section>
-  <section class="pc-sec">
+  <section class="pc-sec" id="offense">
     <h2>Offense</h2>
     <p class="pc-sub">Call value: the EPA per play the choice of run or pass and formation was expected to add over the league's typical call in the same spot. Higher is better. EPA and execution show what the offense did with the calls.</p>
     <div class="pc-card pc-tablewrap"><table class="pc-table big cl-t"><thead><tr><th>#</th><th class="l">Caller</th><th>Call value</th><th class="l">90% range</th><th>EPA per play</th><th>Execution</th></tr></thead><tbody id="off"></tbody></table></div>
   </section>
-  <section class="pc-sec">
+  <section class="pc-sec" id="style">
+    <h2>Style: what a caller brings with him</h2>
+    <p class="pc-sub">These five habits carried over when callers changed teams between 2006 and 2026. How well the offense did, in EPA per play, did not. So this shows how a caller is likely to play, not how well it will work.</p>
+    <div class="st-ctl"><select class="dash-select" id="st-view" aria-label="Which numbers"><option value="recent">Up to last 4 full seasons</option><option value="now">This season</option><option value="rate">This season, actual rates</option></select><select class="dash-select" id="st-who" aria-label="Which callers"><option value="1">Calling plays now</option><option value="0">Recent, not calling now</option><option value="all">Everyone</option></select></div>
+    <div class="pc-card pc-tablewrap"><table class="pc-table big st-t"><thead><tr id="st-h"></tr></thead><tbody id="st-b"></tbody></table></div>
+    <p class="pc-sub" id="st-note" style="margin-top:10px"></p>
+  </section>
+  <section class="pc-sec" id="defense">
     <h2>Defense</h2>
     <p class="pc-sub">EPA allowed per play against what an average defense would allow in the same spots against the same offenses. Lower is better, and the bars are flipped so right is always better. This grades the whole defense while he called it, players included, because the calls alone couldn't be graded reliably.</p>
     <div class="pc-card pc-tablewrap"><table class="pc-table big cl-t"><thead><tr><th>#</th><th class="l">Caller</th><th>Vs expected</th><th class="l">90% range</th><th>Pass</th><th>Run</th></tr></thead><tbody id="def"></tbody></table></div>
   </section>
-  <section class="pc-sec">
+  <section class="pc-sec" id="changes">
     <h2>Midseason changes</h2>
     <p class="pc-sub">Each team's grade before and after a new caller took over, on the same scales as above. "Clear" means the 90% range on the change doesn't include zero.</p>
     <div class="pc-card pc-tablewrap"><table class="pc-table big cl-t"><thead><tr><th class="l">Change</th><th class="l">Side</th><th>From</th><th>Before</th><th>After</th><th class="l">Read</th></tr></thead><tbody id="chg"></tbody></table></div>
@@ -191,6 +211,41 @@ footer a { color: inherit; }
     n.append(a, el('small', null, 'for ' + c.old)); tr.append(n, el('td', 'l', c.side), el('td', null, 'Week ' + c.week), el('td', null, f(c.before) + ' (' + c.old_games + ')'), el('td', null, f(c.after) + ' (' + c.new_games + ')'));
     tr.append(el('td', 'l ' + (sure ? (good ? 'good' : 'bad') : ''), sure ? (good ? 'Clearly better' : 'Clearly worse') : c.new_games < d.min_games ? 'Too few games' : Math.abs(c.diff) < (c.side === 'Offense' ? 0.002 : 0.02) ? 'About the same' : (good ? 'Better, not clear' : 'Worse, not clear'))); $('chg').append(tr);
   });
+  if (location.hash) { const h = document.getElementById(location.hash.slice(1)); if (h) h.scrollIntoView(); }
+})();
+
+/* style profiles */
+(async () => {
+  const $ = (i) => document.getElementById(i), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  let d; try { const r = await fetch('data/styles.json', { cache: 'no-cache' }); if (!r.ok) throw 0; d = await r.json(); } catch (e) { $('st-note').textContent = 'The style profiles could not be loaded.'; return; }
+  const H = [['motion', 'Motion'], ['play_action', 'Play action'], ['shotgun', 'Shotgun'], ['no_huddle', 'No-huddle'], ['predictable', 'Run-pass switching']], ab = (t) => t === 'LA' ? 'LAR' : t;
+  let key = 'team', dir = 1;
+  function draw() {
+    const v = $('st-view').value, w = $('st-who'), rate = v === 'rate';
+    if (v !== 'recent') w.value = '1'; w.disabled = v !== 'recent';
+    const rows = d.rows.filter((r) => (w.value === 'all' || String(r.active) === w.value) && r[v]), near = v === 'recent' ? 'near_recent' : 'near_now';
+    const val = (r) => key === 'team' ? r.caller.split(' ').slice(1).join(' ') : r[v][key] == null ? -1e9 : r[v][key];
+    rows.sort((a, b) => key === 'team' ? dir * val(a).localeCompare(val(b)) : dir * (val(a) - val(b)));
+    const h = $('st-h'); h.replaceChildren(); [['team', 'Caller'], ...H].forEach(([k, l]) => { const th = el('th', k === 'team' ? 'l' : 'h'), b = el('button', 'sc-sort', l); b.style.whiteSpace = 'normal'; b.setAttribute('aria-pressed', k === key);
+      b.onclick = () => { dir = key === k ? -dir : k === 'team' ? 1 : -1; key = k; draw(); }; th.append(b); h.append(th); });
+    h.append(el('th', 'l near', 'Closest style'));
+    const tb = $('st-b'); tb.replaceChildren();
+    rows.forEach((r) => {
+      const few = v !== 'recent' && r.small, tr = el('tr', (r.active && r.team === TEAM.id ? 'dal ' : '') + (few ? 'few' : '')), n = el('td', 'l'); let sub;
+      if (v !== 'recent') sub = ab(r.team) + (few ? ', ' + r.games + ' games' : '');
+      else { const [a, b] = r.span; sub = (r.active ? ab(r.team) : 'last ' + ab(r.team) + ', ' + r.last) + ', ' + r.seasons + (r.seasons === 1 ? ' season' : ' seasons'); }
+      if (r.active) { const a = el('a', null, r.caller); a.href = teamUrl(r.team, 'index.html'); n.append(a); } else n.append(el('b', null, r.caller)); n.append(el('small', null, sub)); tr.append(n);
+      H.forEach(([k]) => { const x = r[v][k], td = el('td', 'h', x == null ? '—' : rate ? (k === 'predictable' ? (x > 0 ? '+' : '') + x.toFixed(1) : Math.round(x) + '%') : Math.round(x));
+        const s = r[v === 'rate' ? 'now' : v][k]; if (s != null) td.style.background = 'color-mix(in srgb, var(--c-dal) ' + Math.round(s * .45) + '%, transparent)'; tr.append(td); });
+      tr.append(el('td', 'l near', r[near] ? r[near].caller : '—')); tb.append(tr);
+    });
+    const gone = d.rows.filter((r) => r.active && !r[v]).map((r) => r.caller + ' (' + ab(r.team) + ')');
+    $('st-note').textContent = (rate ? 'Shares of plays. Run-pass switching is how many points more often he flips between run and pass on the next play than the spots call for. '
+      : '100 is the most in the league and 50 is the middle, compared with full-season callers each year. High run-pass switching means the next call is easier to guess. ')
+      + 'Motion and play action start in 2022. ' + (v === 'recent' ? 'Older years go back to 2018. ' : 'Grayed rows are partial seasons. ') + 'Closest style is the caller with the smallest average gap across the five.' + (gone.length ? ' Not enough plays yet: ' + gone.join(', ') + '.' : '');
+  }
+  $('st-view').onchange = draw; $('st-who').onchange = draw; draw();
+  if (location.hash) { const h = document.getElementById(location.hash.slice(1)); if (h) h.scrollIntoView(); }
 })();
 </script>
 </body>

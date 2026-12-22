@@ -16,7 +16,7 @@ MIN_GAMES = 4                                          # fewer than this and a c
 if MODE == 'list':
     try:
         subprocess.run(['curl', '-sfL', '--retry', '3', '-m', '60', '-o', f'{RAW}/playcallers_raw.csv', URL], check=True)
-        p = pd.read_csv(f'{RAW}/playcallers_raw.csv'); p = p[p.season >= 2025]; assert len(p) > 1000 and p.team.nunique() == 32
+        p = pd.read_csv(f'{RAW}/playcallers_raw.csv'); p = p[p.season >= 2018]; assert len(p) > 1000 and p.team.nunique() == 32
         src = 'public file'
     except Exception as e:
         p = pd.read_csv(f'{HERE}/callers_backup.csv'); src = f'backup copy ({type(e).__name__})'

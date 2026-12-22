@@ -50,6 +50,8 @@ The play-callers it compares come from `pipeline/callers.py`, described below.
 
 The grades describe a season, not a coach's ability: across 2020 to 2026, call value for the same caller on the same team had a 0.01 correlation from one year to the next.
 
+The Style section comes from `pipeline/styles.py`: motion, play action, shotgun, no-huddle and run-pass switching for every caller, as percentiles. Those five carried over when callers changed teams (correlations of 0.34 to 0.56 from 2006 to 2026). Offense EPA per play did not (-0.12).
+
 ## Scores page
 
 `docs/scores.html` projects every game in the league and puts the pick next to the Vegas line. `pipeline/scores.py` builds it from opponent-adjusted team ratings and the listed starting quarterbacks. In a 2018 to 2026 backtest it picked winners almost as well as the closing line and had no edge against the spread or total, so treat it as analysis, not betting advice.
@@ -89,6 +91,7 @@ cd docs && python -m http.server 8000   # then open http://localhost:8000
 | `pipeline/scores.py` | Projected scores, team ratings and the running record |
 | `docs/index.html`, `docs/defense.html`, `docs/scores.html` | The pages |
 | `pipeline/callers.py` | Who calls plays for each team, and the callers page's grades |
+| `pipeline/styles.py` | Style profiles for the callers page |
 | `docs/teams.js` | Team names and the team menu |
 
 ## Next season
