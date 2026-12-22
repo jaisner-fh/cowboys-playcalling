@@ -155,7 +155,7 @@ footer a { color: inherit; }
     <h2>Results by type of bet</h2>
     <p class="pc-sub" id="bsub"></p>
     <div class="pc-card pc-tablewrap"><table class="pc-table big"><thead>
-      <tr><th class="l">Bet</th><th>Record</th><th>Win rate</th><th>Break-even</th><th>Return per $1</th><th>Points better than close</th></tr></thead><tbody id="bets"></tbody></table></div>
+      <tr><th class="l">Bet</th><th>Record</th><th>Win rate</th><th>Break-even</th><th>Return per $1</th><th>2018–25 return</th><th>Points better than close</th></tr></thead><tbody id="bets"></tbody></table></div>
   </section>
 
   <details class="pc-card pc-notes">
@@ -220,14 +220,14 @@ footer a { color: inherit; }
     + (meta.live.games ? ' Picks saved before kickoff, starting in Week ' + meta.first_live_week + ' of ' + meta.season + ': ' + pct(meta.live.win) + ' of winners in ' + meta.live.games + ' games, Vegas ' + pct(meta.live.vegas_win) + '.' : ' Everything here is a backtest. Picks saved before kickoff start with Week ' + meta.first_live_week + ' of ' + meta.season + '.');
   hist.slice().reverse().concat([{ season: 'All', ...o }]).forEach((r) => { const tr = el('tr', r.season === 'All' ? 'sel' : ''); tr.append(el('td', 'l', r.season)); [r.games, pct(r.win), pct(r.vegas_win), f1(r.miss), f1(r.vegas_miss), pct(r.ats), pct(r.ou)].forEach((v) => tr.append(el('td', null, v))); $('hist').append(tr); });
   load('model_record').then((m) => {
-    const N = { spread: 'Model spread side', total: 'Model over/under', moneyline: 'Model moneyline value side', kalshi: 'Same moneyline side at Kalshi', teaser_leg: 'Teaser legs' };
+    const N = { spread: 'Model spread side', total: 'Model over/under', moneyline: 'Model moneyline value side', kalshi: 'Same moneyline side at Kalshi', teaser_leg: 'Teaser legs' }, PAST = { spread: -.035, total: .005, moneyline: -.075, teaser_leg: .032 };   // 2018-25 backtest, same bets at closing odds
     const sgn = (v, f) => v == null ? '—' : (v > 0 ? '+' : v < 0 ? '−' : '') + f(Math.abs(v)), tb = $('bets'), live = m.rows.some((r) => r.live && r.win != null);
     [[1, 'Picks saved before kickoff'], [0, 'Weeks filled in later']].forEach(([k, title]) => {
-      const rs = m.rows.filter((r) => r.live === k), h = el('tr', 'sel'), td = el('td', 'l', title); td.colSpan = 6; h.append(td); tb.append(h);
+      const rs = m.rows.filter((r) => r.live === k), h = el('tr', 'sel'), td = el('td', 'l', title); td.colSpan = 7; h.append(td); tb.append(h);
       rs.forEach((r) => { const tr = el('tr'); tr.append(el('td', 'l', N[r.bet])); [r.win == null ? '—' : r.w + '-' + r.l + (r.p ? '-' + r.p : ''), pct(r.win), pct(r.need)].forEach((x) => tr.append(el('td', null, x)));
-        tr.append(el('td', r.ret > 0 ? 'good' : r.ret < 0 ? 'bad' : '', sgn(r.ret, (x) => (100 * x).toFixed(1) + '%')), el('td', null, sgn(r.clv, (x) => x.toFixed(2)))); tb.append(tr); });
+        tr.append(el('td', r.ret > 0 ? 'good' : r.ret < 0 ? 'bad' : '', sgn(r.ret, (x) => (100 * x).toFixed(1) + '%')), el('td', PAST[r.bet] > 0 ? 'good' : PAST[r.bet] < 0 ? 'bad' : '', sgn(PAST[r.bet], (x) => (100 * x).toFixed(1) + '%')), el('td', null, sgn(r.clv, (x) => x.toFixed(2)))); tb.append(tr); });
     });
-    $('bsub').textContent = (live ? '' : 'No saved picks have been graded yet. ') + 'Every ' + m.season + ' game, graded at the line and odds when the pick was saved. Only the top group is a true test. The moneyline value side is whichever team the model likes more than the spread does. Teaser legs are favorites of 7.5 to 8.5 and underdogs of 1.5 to 2.5, moved 6 points, with the return worked out for two-team teasers at −120. Points better than close shows whether lines moved our way after the pick.';
+    $('bsub').textContent = (live ? '' : 'No saved picks have been graded yet. ') + 'Every ' + m.season + ' game, graded at the line and odds when the pick was saved. Only the top group is a true test. The 2018–25 column is the same bet in earlier seasons, so one good year isn\'t mistaken for an edge. The moneyline value side is whichever team the model likes more than the spread does. Teaser legs are favorites of 7.5 to 8.5 and underdogs of 1.5 to 2.5, moved 6 points, with the return worked out for two-team teasers at −120. Points better than close shows whether lines moved our way after the pick.';
   }).catch(() => { $('bets').closest('section').hidden = true; });
 })();
 </script>
