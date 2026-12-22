@@ -32,6 +32,20 @@ Tested out of sample (trained through 2024, scored on 2025 and 2026), calls the 
 
 It grades the choice of call, not the design, the personnel or the read.
 
+## Defense page
+
+`docs/defense.html` is a report card for the defense: EPA allowed against what an average defense would allow in the same spots against the same offenses, blitz, rush and box tendencies, and results by play-caller. Lower is better on that page.
+
+It has no call grade. Models of the blitz, rush and box choice were tested out of sample (train 2022-24, score 2025-26) and predicted results slightly worse than ignoring the choice, so the page grades results and only describes tendencies.
+
+If the defensive play-caller changes, update `CALLERS` at the top of `pipeline/defense.py`.
+
+## Scores page
+
+`docs/scores.html` projects every game in the league and puts the pick next to the Vegas line. `pipeline/scores.py` builds it from opponent-adjusted team ratings and the listed starting quarterbacks. In a 2018 to 2026 backtest it picked winners almost as well as the closing line and had no edge against the spread or total, so treat it as analysis, not betting advice.
+
+Picks are saved in `docs/data/scores_log.json` and stop changing at kickoff. That file is the running record. Don't replace it with an older copy when uploading files by hand.
+
 ## Setup (one time)
 
 1. Create a new repository on GitHub (public, so Pages is free) and upload everything in this folder. Keep the `.github` folder.
@@ -61,10 +75,12 @@ cd docs && python -m http.server 8000   # then open http://localhost:8000
 | `pipeline/fourth_decisions.py` | The go, kick or punt grade for every 4th down |
 | `pipeline/grades.py` | Rolls snaps up to team-game and season grades with ranks |
 | `pipeline/export_site.py` | Writes the JSON files the page reads into `docs/data/` |
-| `docs/index.html` | The page |
+| `pipeline/defense.py` | The defensive report card and its data files |
+| `pipeline/scores.py` | Projected scores, team ratings and the running record |
+| `docs/index.html`, `docs/defense.html`, `docs/scores.html` | The pages |
 
 ## Next season
 
-Before Week 1 of 2027: change `SEASON` in `run_weekly.sh` and the year ranges in `build_snaps.py`, `build_fourth.py` and `call_value.py` (train through 2026, score 2027), run `call_value.py` in `test` mode on the season just finished to reset the calibration offsets at the top of the scoring step, and bump the cache key in the workflow.
+Before Week 1 of 2027: add the 2027 callers to `CALLERS` in `defense.py`, change `SEASON` in `run_weekly.sh` and the year ranges in `build_snaps.py`, `build_fourth.py` and `call_value.py` (train through 2026, score 2027), run `call_value.py` in `test` mode on the season just finished to reset the calibration offsets at the top of the scoring step, and bump the cache key in the workflow.
 
 Data: [nflverse](https://github.com/nflverse/nflverse-data).

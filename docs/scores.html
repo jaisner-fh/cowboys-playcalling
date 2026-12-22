@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NFL Projected Scores</title>
+<meta name="description" content="Projected scores for every NFL game this week, next to the Vegas line, with a running record.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --color-fg: #1d2129; --color-fg-muted: #5c6370; --color-bg: #f6f5f1; --color-panel: #ffffff; --color-border-line: #e3e1da;
+  --color-ok: #1f7a4d; --color-warn: #a86a00; --color-bad: #b3261e;
+  --c-dal: #003594; --c-2: #869397; --c-3: #7a5c99;
+  --font-anthropic-sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-anthropic-serif: "Source Serif 4", Georgia, serif;
+  --cds-font-size-caption: 12.5px; --cds-font-size-body: 15px; --cds-font-size-heading: 19px; --cds-font-size-title: 30px; --cds-font-weight-medium: 600;
+  --cds-gap-xs: 4px; --cds-gap-sm: 8px; --cds-gap-md: 14px; --cds-gap-lg: 22px; --cds-gap-xl: 36px;
+  --cds-pad-xs: 4px; --cds-pad-sm: 8px; --cds-pad-md: 12px; --cds-pad-lg: 18px; --cds-pad-xl: 28px; --cds-radius: 10px;
+  --cds-chart-muted: #c4c8cc; --cds-chart-grid: #ecebe6; --cds-chart-axis: #c9c7bf; --cds-chart-reference: #8f949b;
+  --cds-text-secondary: #5c6370; --cds-surface-popover: #ffffff; --cds-border: #dcdad3; --cds-shadow-popover: 0 6px 20px rgba(0,0,0,.12);
+}
+@media (max-width: 420px) { .pc-tiles { grid-template-columns: 1fr 1fr; gap: 10px; } .pc-tile { padding: 12px !important; } .pc-tile .big { font-size: 24px !important; } .pc-tile .note { display: none; } }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-fg: #e8e9ec; --color-fg-muted: #a2a8b2; --color-bg: #131518; --color-panel: #1b1e23; --color-border-line: #2c3037;
+    --color-ok: #4cc38a; --color-warn: #e0a640; --color-bad: #ff7b72;
+    --c-dal: #6ea2ff; --c-2: #8b969b;
+    --cds-chart-muted: #4a5058; --cds-chart-grid: #262a30; --cds-chart-axis: #3a3f47; --cds-chart-reference: #7d838c;
+    --cds-text-secondary: #a2a8b2; --cds-surface-popover: #22262c; --cds-border: #353a42; --cds-shadow-popover: 0 6px 20px rgba(0,0,0,.5);
+  }
+}
+:root[data-theme="dark"] {
+  --color-fg: #e8e9ec; --color-fg-muted: #a2a8b2; --color-bg: #131518; --color-panel: #1b1e23; --color-border-line: #2c3037;
+  --color-ok: #4cc38a; --color-warn: #e0a640; --color-bad: #ff7b72; --c-dal: #6ea2ff; --c-2: #8b969b;
+  --cds-chart-muted: #4a5058; --cds-chart-grid: #262a30; --cds-chart-axis: #3a3f47; --cds-chart-reference: #7d838c;
+  --cds-text-secondary: #a2a8b2; --cds-surface-popover: #22262c; --cds-border: #353a42; --cds-shadow-popover: 0 6px 20px rgba(0,0,0,.5);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--color-bg); color: var(--color-fg); font-family: var(--font-anthropic-sans); font-size: var(--cds-font-size-body); }
+.wrap { max-width: 1120px; margin: 0 auto; padding: var(--cds-pad-xl) 16px 64px; }
+.pc { display: flex; flex-direction: column; gap: var(--cds-gap-xl); }
+.pc-head h1 { font-family: var(--font-anthropic-serif); font-weight: 600; font-size: 36px; margin: 0 0 var(--cds-gap-sm); letter-spacing: -0.01em; }
+.pc-kicker { font-size: var(--cds-font-size-caption); text-transform: uppercase; letter-spacing: .08em; color: var(--c-dal); font-weight: 600; margin: 0 0 var(--cds-gap-xs); }
+.pc-lede { font-size: 18px; max-width: 68ch; margin: 0 0 var(--cds-gap-sm); line-height: 1.5; }
+.pc-sub { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); max-width: 78ch; margin: 0; line-height: 1.55; }
+.pc-stamp { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: var(--cds-gap-sm) 0 0; }
+.pc-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: var(--cds-gap-md); }
+.pc-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; }
+.pc-tile .lbl { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0 0 var(--cds-gap-xs); }
+.pc-tile .big { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; margin: 0; }
+.pc-tile .rk { font-size: var(--cds-font-size-body); margin: var(--cds-gap-xs) 0 0; font-variant-numeric: tabular-nums; }
+.pc-tile .rk b { font-weight: var(--cds-font-weight-medium); }
+.pc-tile .rk.good b { color: var(--color-ok); } .pc-tile .rk.bad b { color: var(--color-bad); }
+.pc-tile .note { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: var(--cds-gap-xs) 0 0; line-height: 1.4; }
+.pc-sec h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-xs); }
+.pc-sec > .pc-sub { margin-bottom: var(--cds-gap-md); }
+.pc-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: var(--cds-gap-xl) var(--cds-gap-md); }
+.pc-chart { position: relative; min-height: 220px; }
+.pc-chart svg { display: block; width: 100%; overflow: visible; }
+.pc-chart .axis text, .pc-chart .lab { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); }
+.pc-chart .axis path, .pc-chart .axis line { stroke: var(--cds-chart-axis); }
+.pc-chart .grid line { stroke: var(--cds-chart-grid); }
+.pc-chart .ref { stroke: var(--cds-chart-reference); stroke-dasharray: 3 3; }
+.pc-chart .val { fill: var(--color-fg); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); font-variant-numeric: tabular-nums; }
+.pc-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: 8px; padding: var(--cds-pad-sm) var(--cds-pad-md); font-size: var(--cds-font-size-caption); color: var(--color-fg); white-space: nowrap; z-index: 2; }
+.pc-tip .t { font-weight: var(--cds-font-weight-medium); margin-bottom: 2px; }
+.pc-tip .m { color: var(--cds-text-secondary); }
+.pc-legend { display: flex; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0 0 var(--cds-gap-sm); }
+.pc-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.pc-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; }
+.pc-legend .sw-dal { background: var(--c-dal); } .pc-legend .sw-lg { background: var(--cds-chart-muted); }
+.pc-tablewrap { overflow-x: auto; }
+.pc-table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.pc-table th { text-align: right; font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); white-space: nowrap; vertical-align: bottom; }
+.pc-table td { text-align: right; padding: 6px var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+.pc-table th.l, .pc-table td.l { text-align: left; }
+.pc-table td.wrap { white-space: normal; min-width: 260px; color: var(--color-fg-muted); }
+.pc-table td.good { color: var(--color-ok); } .pc-table td.bad { color: var(--color-bad); }
+.pc-table tr.sel td { background: color-mix(in srgb, var(--c-dal) 9%, transparent); }
+.pc-table tbody tr.click { cursor: pointer; }
+.pc-err { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.pc-game { border-top: 3px solid var(--c-dal); }
+.pc-game-head { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); align-items: center; justify-content: space-between; margin-bottom: var(--cds-gap-md); }
+.pc-game-head h2 { margin: 0; font-family: var(--font-anthropic-serif); font-size: 26px; font-weight: 600; }
+.dash-select { font: inherit; font-size: var(--cds-font-size-body); color: var(--color-fg); background-color: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: 8px; padding: 6px 10px; }
+.pc-game .pc-tiles { margin-bottom: var(--cds-gap-lg); }
+.pc-game .pc-tile { padding: var(--cds-pad-md) var(--cds-pad-lg); }
+.pc-game .pc-tile .big { font-size: 26px; }
+.pc-game h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: var(--cds-gap-lg) 0 var(--cds-gap-sm); }
+.pc-game .summary { font-size: var(--cds-font-size-body); line-height: 1.55; max-width: 78ch; margin: 0 0 var(--cds-gap-md); }
+.pc-notes summary { cursor: pointer; font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); }
+.pc-notes p { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); line-height: 1.6; max-width: 80ch; }
+footer { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin-top: var(--cds-gap-xl); }
+footer a { color: inherit; }
+.pc-nav { display: flex; gap: 8px; margin: 0 0 var(--cds-gap-lg); }
+.pc-nav a { color: var(--color-fg-muted); text-decoration: none; font-weight: 600; padding: 8px 14px; border: 1px solid var(--color-border-line); border-radius: 8px; background: var(--color-panel); }
+.pc-nav a[aria-current] { color: var(--c-dal); border-color: var(--c-dal); }
+.sc-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+.sc-head h2 { margin: 0; }
+.sc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: var(--cds-gap-md); }
+.sc-card { padding: 14px 16px; display: flex; flex-direction: column; }
+.sc-card.dal { border-color: var(--c-dal); }
+.sc-top { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; color: var(--color-fg-muted); margin-bottom: 8px; }
+.sc-top b { color: var(--color-warn); font-weight: 600; }
+.sc-team { display: grid; grid-template-columns: 1fr auto 52px; gap: 12px; align-items: baseline; font-variant-numeric: tabular-nums; padding: 2px 0; color: var(--color-fg-muted); }
+.sc-team .n { font-size: 17px; font-weight: 600; } .sc-team .n small { font-weight: 400; font-size: 12.5px; margin-left: 6px; color: var(--color-fg-muted); }
+.sc-team .p { font-family: var(--font-anthropic-serif); font-size: 26px; line-height: 1.15; } .sc-team .w { text-align: right; font-size: 13.5px; }
+.sc-team.win { color: var(--color-fg); }
+.sc-cmp { border-top: 1px solid var(--color-border-line); margin-top: 10px; padding-top: 8px; display: grid; grid-template-columns: auto 1fr 1fr; gap: 3px 12px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.sc-cmp .h { color: var(--color-fg-muted); }
+.sc-final { font-size: 13px; margin: 8px 0 0; } .sc-final .good { color: var(--color-ok); } .sc-final .bad { color: var(--color-bad); }
+.sc-sort { background: none; border: 0; font: inherit; color: inherit; cursor: pointer; padding: 6px 0; font-weight: 600; }
+.sc-sort[aria-pressed="true"] { color: var(--c-dal); }
+.pc-table.big { font-size: 13.5px; }
+.pc-table tr.dal td { background: color-mix(in srgb, var(--c-dal) 9%, transparent); }
+@media (max-width: 480px) { .pc-table.big td, .pc-table.big th { padding-left: 6px; padding-right: 6px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="pc-nav" aria-label="Pages"><a href="index.html">Offense</a><a href="defense.html">Defense</a><a href="scores.html" aria-current="page">Scores</a></nav>
+<div class="pc">
+  <header class="pc-head">
+    <p class="pc-kicker">All 32 teams</p>
+    <h1>NFL Projected Scores</h1>
+    <p class="pc-lede" id="lede">Loading the latest numbers.</p>
+    <p class="pc-stamp" id="stamp"></p>
+  </header>
+
+  <section class="pc-sec">
+    <div class="sc-head"><h2 id="gt">Games</h2><select class="dash-select" id="wk" aria-label="Week"></select></div>
+    <p class="pc-sub" id="gsub"></p>
+    <div class="sc-grid" id="games"></div>
+  </section>
+
+  <section class="pc-sec">
+    <h2>Team ratings</h2>
+    <p class="pc-sub">Points better or worse than an average team on a neutral field, with this week's listed quarterback. Recent games count more. Higher is better in every column, defense included. Tap a heading to sort.</p>
+    <div class="pc-card pc-tablewrap"><table class="pc-table big"><thead><tr id="rh"></tr></thead><tbody id="ratings"></tbody></table></div>
+  </section>
+
+  <section class="pc-sec">
+    <h2>Track record</h2>
+    <p class="pc-sub" id="rsub"></p>
+    <div class="pc-card pc-tablewrap"><table class="pc-table big"><thead>
+      <tr><th class="l">Season</th><th>Games</th><th>Winners</th><th>Vegas winners</th><th>Margin miss</th><th>Vegas margin miss</th><th>Vs spread</th><th>Over/under</th></tr></thead><tbody id="hist"></tbody></table></div>
+  </section>
+
+  <details class="pc-card pc-notes">
+    <summary>How the projections work</summary>
+    <p>Each team gets ratings for passing, rushing, pace and points on both sides of the ball, adjusted for the opponents it faced and weighted toward recent games. The model adds the listed starting quarterback's recent play, rest, neutral sites, domes and wind, then projects a margin and a total. Every season is projected by a model trained only on earlier seasons.</p>
+    <p>It doesn't know about injuries other than a listed quarterback change, or about trades, weather forecasts and motivation. A big gap from Vegas usually means Vegas knows something the model doesn't.</p>
+    <p>These ratings use whole-game results, so they won't match the ranks on the Offense and Defense pages, which grade each play against the situation.</p>
+    <p>Picks update until a game kicks off, then they're saved and never changed. Each one is graded against the line saved with it. Win chances come from how far past projections have missed.</p>
+  </details>
+</div>
+<footer>Data: <a href="https://github.com/nflverse/nflverse-data">nflverse</a>. For analysis and fun, not betting advice.</footer>
+</div>
+<script>
+(async () => {
+  const $ = (i) => document.getElementById(i), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  const load = (f) => fetch('data/' + f + '.json', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(f); return r.json(); });
+  let meta, games, rate, hist;
+  try { [meta, games, rate, hist] = await Promise.all(['scores_meta', 'scores_games', 'scores_ratings', 'scores_history'].map(load)); }
+  catch (e) { $('lede').textContent = 'The projections could not be loaded. Try refreshing the page.'; return; }
+  const name = (t) => t === 'LA' ? 'LAR' : t, pct = (v, n = 1) => v == null ? '—' : (100 * v).toFixed(n) + '%', f1 = (v) => v == null ? '—' : v.toFixed(1);
+  const by = (g, m) => m == null ? '—' : Math.abs(m) < .05 ? 'Even' : name(m > 0 ? g.home : g.away) + ' by ' + (+Math.abs(m).toFixed(1));
+  const split = (g) => g.line && Math.sign(g.line) !== Math.sign(g.margin);
+  const RD = { WC: 'Wild card', DIV: 'Divisional round', CON: 'Conference championships', SB: 'Super Bowl' };
+  const wkName = (w) => { const g = games.find((x) => x.week === w); return RD[g.type] || 'Week ' + w; };
+  const o = meta.overall, cur = games.filter((g) => g.week === meta.week), dis = cur.filter(split);
+  $('lede').textContent = wkName(meta.week) + ' projections for every game, next to the Vegas line. ' + (dis.length ? 'The model picks a different winner in ' + dis.length + (dis.length === 1 ? ' game.' : ' games.') : 'The model and Vegas agree on every winner.');
+  $('stamp').textContent = 'Updated ' + new Date(meta.built).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+
+  const sel = $('wk'); [...new Set(games.map((g) => g.week))].sort((a, b) => b - a).forEach((w) => { const x = el('option', null, wkName(w)); x.value = w; sel.append(x); });
+  function draw() {
+    const w = +sel.value, gs = games.filter((g) => g.week === w), done = gs.filter((g) => g.home_score != null);
+    $('gt').textContent = wkName(w);
+    let s = 'Projected score and chance to win. Times are in your time zone.';
+    if (done.length) { const d = done.filter((g) => g.home_score !== g.away_score), k = d.filter((g) => (g.margin > 0) === (g.home_score > g.away_score)).length, v = d.filter((g) => g.line && (g.line > 0) === (g.home_score > g.away_score)).length; s = 'Model picked ' + k + ' of ' + d.length + ' winners. Vegas favorites won ' + v + '.'; }
+    if (gs.some((g) => !g.live)) s += ' These were filled in later, using only what was known before each game.';
+    $('gsub').textContent = s; const box = $('games'); box.replaceChildren();
+    gs.forEach((g) => {
+      const c = el('article', 'pc-card sc-card' + ([g.home, g.away].includes('DAL') ? ' dal' : '')), top = el('div', 'sc-top');
+      top.append(el('span', null, new Date(g.kick).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))); if (split(g)) top.append(el('b', null, 'Different winner')); c.append(top);
+      [['away', -1], ['home', 1]].forEach(([k, sg]) => {
+        const r = el('div', 'sc-team' + (sg * g.margin > 0 ? ' win' : '')), n = el('span', 'n', (k === 'home' && !g.neutral ? 'at ' : '') + name(g[k])); if (g[k + '_qb']) n.append(el('small', null, g[k + '_qb']));
+        r.append(n, el('span', 'p', Math.round((g.points + sg * g.margin) / 2)), el('span', 'w', (k === 'home' ? Math.round(100 * g.home_wp) : 100 - Math.round(100 * g.home_wp)) + '%')); c.append(r);
+      });
+      const t = el('div', 'sc-cmp'); [['', 'Model', 'Vegas'], ['Spread', by(g, g.margin), by(g, g.line)], ['Total', f1(g.points), f1(g.total_line)]].forEach((r, i) => r.forEach((x, j) => t.append(el('span', i === 0 || j === 0 ? 'h' : null, x)))); c.append(t);
+      if (g.home_score != null) { const m = g.home_score - g.away_score, p = el('p', 'sc-final', 'Final: ' + name(g.away) + ' ' + g.away_score + ', ' + name(g.home) + ' ' + g.home_score + '. '); p.append(m === 0 ? el('span', null, 'Tie') : (m > 0) === (g.margin > 0) ? el('span', 'good', 'Right winner') : el('span', 'bad', 'Wrong winner')); c.append(p); }
+      box.append(c);
+    });
+  }
+  sel.value = meta.week; sel.onchange = draw; draw();
+
+  let key = 'net'; const sg = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1);
+  function ratings() {
+    const h = $('rh'); h.replaceChildren(el('th', null, '#'), el('th', 'l', 'Team'));
+    [['net', 'Overall'], ['off', 'Offense'], ['deff', 'Defense']].forEach(([k, l]) => { const th = el('th'), b = el('button', 'sc-sort', l); b.setAttribute('aria-pressed', k === key); b.onclick = () => { key = k; ratings(); }; th.append(b); h.append(th); });
+    h.append(el('th', null, 'Record')); const tb = $('ratings'); tb.replaceChildren();
+    rate.slice().sort((a, b) => b[key] - a[key]).forEach((r) => { const tr = el('tr', r.team === 'DAL' ? 'dal' : ''); tr.append(el('td', null, r[key + '_rank']), el('td', 'l', name(r.team)));
+      ['net', 'off', 'deff'].forEach((k) => tr.append(el('td', r[k] >= 2 ? 'good' : r[k] <= -2 ? 'bad' : '', sg(r[k])))); tr.append(el('td', null, r.w + '-' + r.l + (r.t ? '-' + r.t : ''))); tb.append(tr); });
+  }
+  ratings();
+
+  $('rsub').textContent = 'Since 2018 the model has picked ' + pct(o.win) + ' of winners, against ' + pct(o.vegas_win) + ' for the closing line. Against the spread it is ' + pct(o.ats) + ', and a bettor needs about 52.4% to break even. Average miss is in points.'
+    + (meta.live.games ? ' Picks saved before kickoff, starting in Week ' + meta.first_live_week + ' of ' + meta.season + ': ' + pct(meta.live.win) + ' of winners in ' + meta.live.games + ' games, Vegas ' + pct(meta.live.vegas_win) + '.' : ' Everything here is a backtest. Picks saved before kickoff start with Week ' + meta.first_live_week + ' of ' + meta.season + '.');
+  hist.slice().reverse().concat([{ season: 'All', ...o }]).forEach((r) => { const tr = el('tr', r.season === 'All' ? 'sel' : ''); tr.append(el('td', 'l', r.season)); [r.games, pct(r.win), pct(r.vegas_win), f1(r.miss), f1(r.vegas_miss), pct(r.ats), pct(r.ou)].forEach((v) => tr.append(el('td', null, v))); $('hist').append(tr); });
+})();
+</script>
+</body>
+</html>

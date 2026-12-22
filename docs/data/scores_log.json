@@ -1,0 +1,146 @@
+{
+ "2026_16_ARI_NO": {
+  "away_qb": "Kedon Slovis",
+  "home_qb": "Spencer Rattler",
+  "line": 6.0,
+  "margin": 3.67,
+  "points": 45.09,
+  "saved": "2026-12-22T15:20+00:00",
+  "total_line": 44.5
+ },
+ "2026_16_BUF_DEN": {
+  "away_qb": "Josh Allen",
+  "home_qb": "Bo Nix",
+  "line": -3.0,
+  "margin": -2.78,
+  "points": 48.69,
+  "saved": "2026-12-22T15:20+00:00",
+  "total_line": 52.5
+ },
+ "2026_16_CAR_PIT": {
+  "away_qb": "Bryce Young",
+  "home_qb": "Will Howard",
+  "line": -3.0,
+  "margin": -1.36,
+  "points": 45.4,
+  "saved": "2026-12-22T15:20+00:00",
+  "total_line": 42.5
+ },
+ "2026_16_CIN_IND": {
+  "away_qb": "Joe Burrow",
+  "home_qb": "Anthony Richardson",
+  "line": -7.0,
+  "margin": -3.83,
+  "points": 46.25,
+  "saved": "2026-12-22T15:20+00:00",
+  "total_line": 53.5
+ },
+ "2026_16_CLE_BAL": {
+  "away_qb": "Shedeur Sanders",
+  "home_qb": "Jacoby Brissett",
+  "line": 3.0,
+  "margin": 1.89,
+  "points": 43.81,
+  "saved": "2026-12-22T15:20+00:00",
+  "total_line": 41.5
+ },
+ "2026_16_GB_CHI": {
+  "away_qb": "Jordan Love",
+  "home_qb": "Caleb Williams",
+  "line": 3.5,
+  "margin": 4.12,
+  "points": 50.17,
+  "saved": "2026-12-22T15:20+00:00",
+  "total_line": 49.5
+ },
+ "2026_16_HOU_PHI": {
+  "away_qb": "C.J. Stroud",
+  "home_qb": "Joe Milton III",
+  "line": -7.0,
+  "margin": -3.35,
+  "points": 43.67,
+  "saved": "2026-12-22T15:20+00:00",
+  "total_line": 36.5
+ },
+ "2026_16_JAX_DAL": {
+  "away_qb": "Trevor Lawrence",
+  "home_qb": "Dak Prescott",
+  "line": -3.5,
+  "margin": -5.89,
+  "points": 50.55,
+  "saved": "2026-12-22T15:20+00:00",
+  "total_line": 54.5
+ },
+ "2026_16_LAC_MIA": {
+  "away_qb": "Justin Herbert",
+  "home_qb": "Kyle McCord",
+  "line": -4.5,
+  "margin": -3.72,
+  "points": 39.71,
+  "saved": "2026-12-22T15:20+00:00",
+  "total_line": 41.5
+ },
+ "2026_16_LA_SEA": {
+  "away_qb": "Matthew Stafford",
+  "home_qb": "Sam Darnold",
+  "line": 3.5,
+  "margin": 3.48,
+  "points": 43.76,
+  "saved": "2026-12-22T15:20+00:00",
+  "total_line": 40.5
+ },
+ "2026_16_NE_NYJ": {
+  "away_qb": "Tommy DeVito",
+  "home_qb": "Geno Smith",
+  "line": 1.5,
+  "margin": -1.09,
+  "points": 44.61,
+  "saved": "2026-12-22T15:20+00:00",
+  "total_line": 40.5
+ },
+ "2026_16_NYG_DET": {
+  "away_qb": "J.J. McCarthy",
+  "home_qb": "Jared Goff",
+  "line": 6.0,
+  "margin": 7.85,
+  "points": 50.99,
+  "saved": "2026-12-22T15:20+00:00",
+  "total_line": 49.5
+ },
+ "2026_16_SF_KC": {
+  "away_qb": "Brock Purdy",
+  "home_qb": "Patrick Mahomes",
+  "line": -3.0,
+  "margin": -2.52,
+  "points": 47.86,
+  "saved": "2026-12-22T15:20+00:00",
+  "total_line": 47.5
+ },
+ "2026_16_TB_ATL": {
+  "away_qb": "Baker Mayfield",
+  "home_qb": "Andy Dalton",
+  "line": -3.0,
+  "margin": -0.4,
+  "points": 42.31,
+  "saved": "2026-12-22T15:20+00:00",
+  "total_line": 42.5
+ },
+ "2026_16_TEN_LV": {
+  "away_qb": "Cam Ward",
+  "home_qb": "Fernando Mendoza",
+  "line": 2.5,
+  "margin": -3.21,
+  "points": 47.71,
+  "saved": "2026-12-22T15:20+00:00",
+  "total_line": 51.5
+ },
+ "2026_16_WAS_MIN": {
+  "away_qb": "Jayden Daniels",
+  "home_qb": "Kirk Cousins",
+  "line": 7.0,
+  "margin": 7.39,
+  "points": 42.07,
+  "saved": "2026-12-22T15:20+00:00",
+  "total_line": 42.5
+ }
+}

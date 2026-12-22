@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cowboys Defense Report Card</title>
+<meta name="description" content="A weekly report card for the Dallas Cowboys' defense: what it allowed against expected, how it blitzes, and how each play-caller compares.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>window.DASH_FILES = ['meta', 'def_meta', 'def_season', 'def_weeks', 'def_callers', 'def_tend', 'def_rush', 'def_plays'];</script>
+<script src="dash-lite.js"></script>
+<style>
+:root {
+  --color-fg: #1d2129; --color-fg-muted: #5c6370; --color-bg: #f6f5f1; --color-panel: #ffffff; --color-border-line: #e3e1da;
+  --color-ok: #1f7a4d; --color-warn: #a86a00; --color-bad: #b3261e;
+  --c-dal: #003594; --c-2: #869397; --c-3: #7a5c99;
+  --font-anthropic-sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-anthropic-serif: "Source Serif 4", Georgia, serif;
+  --cds-font-size-caption: 12.5px; --cds-font-size-body: 15px; --cds-font-size-heading: 19px; --cds-font-size-title: 30px; --cds-font-weight-medium: 600;
+  --cds-gap-xs: 4px; --cds-gap-sm: 8px; --cds-gap-md: 14px; --cds-gap-lg: 22px; --cds-gap-xl: 36px;
+  --cds-pad-xs: 4px; --cds-pad-sm: 8px; --cds-pad-md: 12px; --cds-pad-lg: 18px; --cds-pad-xl: 28px; --cds-radius: 10px;
+  --cds-chart-muted: #c4c8cc; --cds-chart-grid: #ecebe6; --cds-chart-axis: #c9c7bf; --cds-chart-reference: #8f949b;
+  --cds-text-secondary: #5c6370; --cds-surface-popover: #ffffff; --cds-border: #dcdad3; --cds-shadow-popover: 0 6px 20px rgba(0,0,0,.12);
+}
+@media (max-width: 420px) { .pc-tiles { grid-template-columns: 1fr 1fr; gap: 10px; } .pc-tile { padding: 12px !important; } .pc-tile .big { font-size: 24px !important; } .pc-tile .note { display: none; } }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-fg: #e8e9ec; --color-fg-muted: #a2a8b2; --color-bg: #131518; --color-panel: #1b1e23; --color-border-line: #2c3037;
+    --color-ok: #4cc38a; --color-warn: #e0a640; --color-bad: #ff7b72;
+    --c-dal: #6ea2ff; --c-2: #8b969b;
+    --cds-chart-muted: #4a5058; --cds-chart-grid: #262a30; --cds-chart-axis: #3a3f47; --cds-chart-reference: #7d838c;
+    --cds-text-secondary: #a2a8b2; --cds-surface-popover: #22262c; --cds-border: #353a42; --cds-shadow-popover: 0 6px 20px rgba(0,0,0,.5);
+  }
+}
+:root[data-theme="dark"] {
+  --color-fg: #e8e9ec; --color-fg-muted: #a2a8b2; --color-bg: #131518; --color-panel: #1b1e23; --color-border-line: #2c3037;
+  --color-ok: #4cc38a; --color-warn: #e0a640; --color-bad: #ff7b72; --c-dal: #6ea2ff; --c-2: #8b969b;
+  --cds-chart-muted: #4a5058; --cds-chart-grid: #262a30; --cds-chart-axis: #3a3f47; --cds-chart-reference: #7d838c;
+  --cds-text-secondary: #a2a8b2; --cds-surface-popover: #22262c; --cds-border: #353a42; --cds-shadow-popover: 0 6px 20px rgba(0,0,0,.5);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--color-bg); color: var(--color-fg); font-family: var(--font-anthropic-sans); font-size: var(--cds-font-size-body); }
+.wrap { max-width: 1120px; margin: 0 auto; padding: var(--cds-pad-xl) 16px 64px; }
+.pc { display: flex; flex-direction: column; gap: var(--cds-gap-xl); }
+.pc-head h1 { font-family: var(--font-anthropic-serif); font-weight: 600; font-size: 36px; margin: 0 0 var(--cds-gap-sm); letter-spacing: -0.01em; }
+.pc-kicker { font-size: var(--cds-font-size-caption); text-transform: uppercase; letter-spacing: .08em; color: var(--c-dal); font-weight: 600; margin: 0 0 var(--cds-gap-xs); }
+.pc-lede { font-size: 18px; max-width: 68ch; margin: 0 0 var(--cds-gap-sm); line-height: 1.5; }
+.pc-sub { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); max-width: 78ch; margin: 0; line-height: 1.55; }
+.pc-stamp { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: var(--cds-gap-sm) 0 0; }
+.pc-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: var(--cds-gap-md); }
+.pc-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; }
+.pc-tile .lbl { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0 0 var(--cds-gap-xs); }
+.pc-tile .big { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; margin: 0; }
+.pc-tile .rk { font-size: var(--cds-font-size-body); margin: var(--cds-gap-xs) 0 0; font-variant-numeric: tabular-nums; }
+.pc-tile .rk b { font-weight: var(--cds-font-weight-medium); }
+.pc-tile .rk.good b { color: var(--color-ok); } .pc-tile .rk.bad b { color: var(--color-bad); }
+.pc-tile .note { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: var(--cds-gap-xs) 0 0; line-height: 1.4; }
+.pc-sec h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-xs); }
+.pc-sec > .pc-sub { margin-bottom: var(--cds-gap-md); }
+.pc-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: var(--cds-gap-xl) var(--cds-gap-md); }
+.pc-chart { position: relative; min-height: 220px; }
+.pc-chart svg { display: block; width: 100%; overflow: visible; }
+.pc-chart .axis text, .pc-chart .lab { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); }
+.pc-chart .axis path, .pc-chart .axis line { stroke: var(--cds-chart-axis); }
+.pc-chart .grid line { stroke: var(--cds-chart-grid); }
+.pc-chart .ref { stroke: var(--cds-chart-reference); stroke-dasharray: 3 3; }
+.pc-chart .val { fill: var(--color-fg); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); font-variant-numeric: tabular-nums; }
+.pc-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: 8px; padding: var(--cds-pad-sm) var(--cds-pad-md); font-size: var(--cds-font-size-caption); color: var(--color-fg); white-space: nowrap; z-index: 2; }
+.pc-tip .t { font-weight: var(--cds-font-weight-medium); margin-bottom: 2px; }
+.pc-tip .m { color: var(--cds-text-secondary); }
+.pc-legend { display: flex; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0 0 var(--cds-gap-sm); }
+.pc-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.pc-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; }
+.pc-legend .sw-dal { background: var(--c-dal); } .pc-legend .sw-lg { background: var(--cds-chart-muted); }
+.pc-tablewrap { overflow-x: auto; }
+.pc-table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.pc-table th { text-align: right; font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); white-space: nowrap; vertical-align: bottom; }
+.pc-table td { text-align: right; padding: 6px var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+.pc-table th.l, .pc-table td.l { text-align: left; }
+.pc-table td.wrap { white-space: normal; min-width: 260px; color: var(--color-fg-muted); }
+.pc-table td.good { color: var(--color-ok); } .pc-table td.bad { color: var(--color-bad); }
+.pc-table tr.sel td { background: color-mix(in srgb, var(--c-dal) 9%, transparent); }
+.pc-table tbody tr.click { cursor: pointer; }
+.pc-err { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.pc-game { border-top: 3px solid var(--c-dal); }
+.pc-game-head { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); align-items: center; justify-content: space-between; margin-bottom: var(--cds-gap-md); }
+.pc-game-head h2 { margin: 0; font-family: var(--font-anthropic-serif); font-size: 26px; font-weight: 600; }
+.dash-select { font: inherit; font-size: var(--cds-font-size-body); color: var(--color-fg); background-color: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: 8px; padding: 6px 10px; }
+.pc-game .pc-tiles { margin-bottom: var(--cds-gap-lg); }
+.pc-game .pc-tile { padding: var(--cds-pad-md) var(--cds-pad-lg); }
+.pc-game .pc-tile .big { font-size: 26px; }
+.pc-game h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: var(--cds-gap-lg) 0 var(--cds-gap-sm); }
+.pc-game .summary { font-size: var(--cds-font-size-body); line-height: 1.55; max-width: 78ch; margin: 0 0 var(--cds-gap-md); }
+.pc-notes summary { cursor: pointer; font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); }
+.pc-notes p { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); line-height: 1.6; max-width: 80ch; }
+footer { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin-top: var(--cds-gap-xl); }
+footer a { color: inherit; }
+.pc-nav { display: flex; gap: 8px; margin: 0 0 var(--cds-gap-lg); }
+.pc-nav a { color: var(--color-fg-muted); text-decoration: none; font-weight: 600; padding: 8px 14px; border: 1px solid var(--color-border-line); border-radius: 8px; background: var(--color-panel); }
+.pc-nav a[aria-current] { color: var(--c-dal); border-color: var(--c-dal); }
+.pc-season { grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 760px) { .pc-season { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="pc-nav" aria-label="Pages"><a href="index.html">Offense</a><a href="defense.html" aria-current="page">Defense</a><a href="scores.html">Scores</a></nav>
+<div class="pc">
+  <header class="pc-head">
+    <p class="pc-kicker">Weekly report card</p>
+    <h1>Cowboys Defense</h1>
+    <p class="pc-lede" data-draw="lede">—</p>
+    <p class="pc-sub"><b>Lower is better on this page.</b> EPA allowed is the expected points a defense gives up per play. "Vs expected" compares that with what an average defense would allow in the same spots against offenses in the same recent form, so 0 is average and a minus sign is good. Runs and passes on 1st to 3rd down.</p>
+    <p class="pc-stamp" data-draw="stamp">—</p>
+  </header>
+  <section class="pc-tiles pc-season" aria-label="Dallas defense, season to date">
+    <div class="pc-card pc-tile"><p class="lbl">EPA allowed vs expected</p><p class="big" data-draw="kpi" data-fmt="epa" data-field="vs_exp">—</p><p class="rk" data-rank="vs_exp_rank"><b data-draw="rank" data-field="vs_exp_rank">—</b> of 32</p><p class="note">Per play, adjusted for spot and opponent.</p></div>
+    <div class="pc-card pc-tile"><p class="lbl">Pass defense vs expected</p><p class="big" data-draw="kpi" data-fmt="epa" data-field="pass_vs">—</p><p class="rk" data-rank="pass_vs_rank"><b data-draw="rank" data-field="pass_vs_rank">—</b> of 32</p><p class="note">Per pass play, sacks and scrambles included.</p></div>
+    <div class="pc-card pc-tile"><p class="lbl">Run defense vs expected</p><p class="big" data-draw="kpi" data-fmt="epa" data-field="run_vs">—</p><p class="rk" data-rank="run_vs_rank"><b data-draw="rank" data-field="run_vs_rank">—</b> of 32</p><p class="note">Per run.</p></div>
+    <div class="pc-card pc-tile"><p class="lbl">Without turnover plays</p><p class="big" data-draw="kpi" data-fmt="epa" data-field="vs_no_to">—</p><p class="rk" data-rank="vs_no_to_rank"><b data-draw="rank" data-field="vs_no_to_rank">—</b> of 32</p><p class="note">EPA vs expected with takeaways removed.</p></div>
+    <div class="pc-card pc-tile"><p class="lbl">Sets of downs allowed</p><p class="big" data-draw="kpi" data-fmt="pts" data-field="series_vs">—</p><p class="rk" data-rank="series_vs_rank"><b data-draw="rank" data-field="series_vs_rank">—</b> of 32</p><p class="note">Share that became a 1st down or TD, vs expected.</p></div>
+    <div class="pc-card pc-tile"><p class="lbl">Big plays allowed</p><p class="big" data-draw="kpi" data-fmt="pct1" data-field="big_rate">—</p><p class="rk" data-rank="big_rate_rank"><b data-draw="rank" data-field="big_rate_rank">—</b> of 32</p><p class="note">Runs of 10+ and passes of 20+ yards.</p></div>
+    <div class="pc-card pc-tile"><p class="lbl">Blitz rate</p><p class="big" data-draw="kpi" data-fmt="pct" data-field="blitz">—</p><p class="rk"><b data-draw="rank" data-field="blitz_rank">—</b> most often of 32</p><p class="note">Expected for the spots faced: <span data-draw="kpi" data-fmt="pct" data-field="blitz_exp">—</span>.</p></div>
+    <div class="pc-card pc-tile"><p class="lbl">Takeaways</p><p class="big" data-draw="kpi" data-fmt="int" data-field="takeaways">—</p><p class="rk" data-rank="takeaways_rank"><b data-draw="rank" data-field="takeaways_rank">—</b> of 32</p><p class="note">Interceptions and lost fumbles on these plays.</p></div>
+  </section>
+
+  <section class="pc-sec">
+    <h2>By play-caller</h2>
+    <p class="pc-sub" data-draw="caller_note">—</p>
+    <div class="pc-card"><div class="pc-chart" style="min-height:120px" data-draw="caller_chart"></div></div>
+    <div class="pc-card pc-tablewrap" style="margin-top:12px"><table class="pc-table">
+      <thead><tr><th class="l">Caller</th><th class="l">Weeks</th><th>Games</th><th>EPA allowed</th><th>Vs expected</th><th>Pass</th><th>Run</th><th>Success allowed</th><th>Big plays</th><th>Blitz rate vs expected</th></tr></thead>
+      <tbody data-draw="callers_tbody"></tbody></table></div>
+  </section>
+
+  <section class="pc-card pc-game" id="game">
+    <div class="pc-game-head"><h2 data-draw="game_title">—</h2><label><span class="pc-sub" style="margin-right:6px">Game</span><select class="dash-select" data-draw="game_pick" aria-label="Pick a game"></select></label></div>
+    <p class="summary" data-draw="game_summary">—</p>
+    <div class="pc-tiles">
+      <div class="pc-card pc-tile"><p class="lbl">EPA allowed vs expected</p><p class="big" data-draw="g_kpi" data-fmt="epa" data-field="vs_exp">—</p><p class="rk" data-g-rank="vs_exp_rank"><b data-draw="g_rank" data-field="vs_exp_rank">—</b> that week</p></div>
+      <div class="pc-card pc-tile"><p class="lbl">Pass defense vs expected</p><p class="big" data-draw="g_kpi" data-fmt="epa" data-field="pass_vs">—</p><p class="rk" data-g-rank="pass_vs_rank"><b data-draw="g_rank" data-field="pass_vs_rank">—</b> that week</p></div>
+      <div class="pc-card pc-tile"><p class="lbl">Run defense vs expected</p><p class="big" data-draw="g_kpi" data-fmt="epa" data-field="run_vs">—</p><p class="rk" data-g-rank="run_vs_rank"><b data-draw="g_rank" data-field="run_vs_rank">—</b> that week</p></div>
+      <div class="pc-card pc-tile"><p class="lbl">Big plays allowed</p><p class="big" data-draw="g_kpi" data-fmt="int" data-field="bigs">—</p><p class="note">Runs of 10+ and passes of 20+ yards.</p></div>
+      <div class="pc-card pc-tile"><p class="lbl">Takeaways</p><p class="big" data-draw="g_kpi" data-fmt="int" data-field="takeaways">—</p></div>
+      <div class="pc-card pc-tile"><p class="lbl">Blitz rate</p><p class="big" data-draw="g_blitz">—</p><p class="note" data-draw="blitz_note">—</p></div>
+    </div>
+    <h3>Costliest plays</h3>
+    <p class="pc-sub">Field position is from the offense's side, so "own 26" is the opponent's own 26. The score is Dallas's.</p>
+    <div class="pc-tablewrap"><table class="pc-table"><thead><tr><th class="l">Qtr</th><th class="l">Situation</th><th class="l">Score</th><th class="l">Dallas look</th><th>EPA allowed</th><th class="l">Play</th></tr></thead><tbody data-draw="g_plays" data-kind="bad"></tbody></table></div>
+    <h3>Best stops</h3>
+    <div class="pc-tablewrap"><table class="pc-table"><thead><tr><th class="l">Qtr</th><th class="l">Situation</th><th class="l">Score</th><th class="l">Dallas look</th><th>EPA allowed</th><th class="l">Play</th></tr></thead><tbody data-draw="g_plays" data-kind="good"></tbody></table></div>
+  </section>
+
+  <section class="pc-sec">
+    <h2>EPA allowed vs expected, by game</h2>
+    <p class="pc-sub">Red means Dallas gave up more than an average defense would have. The label is Dallas's rank that week. Tap a bar to open that game.</p>
+    <div class="pc-card"><div class="pc-chart" data-draw="weeks_chart"></div></div>
+  </section>
+
+  <section class="pc-sec">
+    <div class="pc-game-head" style="margin-bottom:4px"><h2 style="font-family:inherit;font-size:var(--cds-font-size-heading)">Tendencies by situation</h2><select class="dash-select" data-draw="tend_pick" aria-label="Season or play-caller"></select></div>
+    <p class="pc-sub">Blitz rate is the share of charted pass plays with at least one blitzer. Rates on fewer than 15 charted pass plays are grayed out. Rank is EPA allowed vs expected in that spot, 1st being best.</p>
+    <div class="pc-card pc-tablewrap"><table class="pc-table"><thead><tr><th class="l">Situation</th><th>Plays</th><th>Charted passes</th><th>Dallas blitz</th><th>League blitz</th><th>Dallas box</th><th>League box</th><th>EPA vs expected</th><th>Rank</th></tr></thead><tbody data-draw="tend_tbody"></tbody></table></div>
+  </section>
+
+  <section class="pc-sec">
+    <h2>Results by number of rushers</h2>
+    <p class="pc-sub">Charted pass plays this season, not adjusted for spot or opponent. This shows what happened, not whether the rush was the right call.</p>
+    <div class="pc-card pc-tablewrap"><table class="pc-table"><thead><tr><th class="l">Rushers</th><th>Dallas plays</th><th>Dallas share</th><th>League share</th><th>Dallas EPA allowed</th><th>League EPA</th><th>Dallas success allowed</th><th>League success</th></tr></thead><tbody data-draw="rush_tbody"></tbody></table></div>
+  </section>
+
+  <section class="pc-sec">
+    <h2>Pass and run defense, every team</h2>
+    <p class="pc-sub">EPA allowed vs expected, season to date. Both axes are flipped so the best defenses sit at the top right. Point at a dot for any team without a label.</p>
+    <div class="pc-card"><div class="pc-chart" data-draw="scatter"></div></div>
+  </section>
+
+  <section class="pc-sec">
+    <h2>Game by game</h2>
+    <p class="pc-sub">Tap a row to open that game. Blitz rate is blank until at least half the pass plays are charted.</p>
+    <div class="pc-card pc-tablewrap"><table class="pc-table"><thead><tr><th class="l">Game</th><th class="l">Caller</th><th>Plays</th><th>EPA allowed</th><th>Vs expected</th><th>Rank</th><th>Pass</th><th>Run</th><th>Sets of downs vs exp.</th><th>Big plays</th><th>Takeaways</th><th>Blitz rate</th></tr></thead><tbody data-draw="weeks_tbody"></tbody></table></div>
+  </section>
+
+  <details class="pc-notes" open>
+    <summary>Why there's no play-call grade for the defense</summary>
+    <p>The offense page can grade a call because the data shows the call and what the alternatives usually gain. The defense version was built and tested the same way: models of the blitz, the number of rushers and the box count, trained on 2022 to 2024 and scored on 2025 and 2026. All of them predicted results slightly worse than ignoring the call. How often a team blitzes is a real trait (0.74 correlation between odd and even weeks), but how well its blitzes work is not (0.04). So this page grades results and describes tendencies, and does not claim to grade single calls.</p>
+    <p>That means it can't fully separate the caller from the players. Coverage is the biggest missing piece: man or zone and the coverage type are only published after the season.</p>
+  </details>
+  <details class="pc-notes">
+    <summary>How the numbers work</summary>
+    <p>Expected EPA comes from a model trained on every 1st to 3rd down run and pass from 2018 to last season. It knows down, distance, field position, score, clock, timeouts and the offense's form over its previous 10 games. The defense's own form is left out on purpose, or a bad defense would be expected to be bad. League average is set to 0 each season. The pass and run figures also account for the play being a pass or a run.</p>
+    <p>This adjustment beat raw EPA at describing a defense: odd-week and even-week results line up better (0.38 against 0.28). That's still loose, so read one game lightly.</p>
+    <p>The range on each play-caller comes from resampling whole games, and covers 90% of the results. Blitz, rusher and box numbers are FTN charting through nflverse, which runs a few days to a couple of weeks behind, so recent games fill in later. The 2026 charting almost never marks a blitzer on a four-man rush, and earlier seasons did, so compare blitz rates with the league that year, not across years.</p>
+  </details>
+  <footer>Built from nflverse data. Re-graded every Tuesday.</footer>
+</div>
+</div>
+<script>
+window.pc = window.pc || {};
+pc.ord = (n) => { n = Math.round(+n); const s = ['th','st','nd','rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
+pc.fmt = {
+  epa: d3.format('+.3f'), epa1: d3.format('+.1f'), pts: (v) => d3.format('+.1f')(v) + ' pts', pts1: (v) => d3.format('.1f')(v) + ' pts',
+  pct: d3.format('.0%'), int: d3.format('d')
+};
+pc.fmt.pct1 = d3.format('.1%');
+pc.get = (n) => { const r = dash.data(n); return r.status === 'ok' ? r.data : null; };
+pc.dal = () => (pc.get('def_season') || []).find((d) => d.team === 'DAL') || null;
+pc.weeks = () => (pc.get('def_weeks') || []).slice().sort((a, b) => a.week - b.week);
+pc.selWeek = () => { const w = pc.weeks(), p = dash.params().week; return p != null ? +p : (w.length ? +w[w.length - 1].week : null); };
+pc.selGame = () => pc.weeks().find((d) => +d.week === pc.selWeek()) || null;
+pc.pick = (week) => { dash.setParams({ week: +week }); document.getElementById('game').scrollIntoView({ behavior: 'smooth' }); };
+pc.tip = (el) => { const t = document.createElement('div'); t.className = 'pc-tip'; t.hidden = true; el.appendChild(t); return t; };
+pc.showTip = (tip, el, ev, title, lines) => {
+  tip.replaceChildren();
+  const h = document.createElement('div'); h.className = 't'; h.textContent = title; tip.appendChild(h);
+  lines.forEach(([k, v]) => { const d = document.createElement('div'); const m = document.createElement('span'); m.className = 'm'; m.textContent = k + ' '; d.appendChild(m); d.appendChild(document.createTextNode(v)); tip.appendChild(d); });
+  tip.hidden = false;
+  const b = el.getBoundingClientRect(), x = ev.clientX - b.left, y = ev.clientY - b.top, tw = tip.offsetWidth, th = tip.offsetHeight;
+  tip.style.left = Math.max(0, Math.min(b.width - tw, x + 12 > b.width - tw ? x - tw - 12 : x + 12)) + 'px';
+  tip.style.top = Math.max(0, y - th - 10) + 'px';
+};
+pc.fail = (el, r, what) => {
+  if (r.status === 'error') { el.replaceChildren(); const p = document.createElement('p'); p.className = 'pc-err'; p.textContent = 'Could not load ' + what + '.'; el.appendChild(p); return true; }
+  if (r.status !== 'ok') { el.textContent = '—'; return true; }
+  return false;
+};
+pc.cell = (tr, text, cls) => { const td = document.createElement('td'); td.textContent = text; if (cls) td.className = cls; tr.appendChild(td); return td; };
+pc.emptyRow = (el, text, n) => { const tr = document.createElement('tr'); pc.cell(tr, text, 'l').colSpan = n; el.appendChild(tr); };
+
+
+pc.f = (v, k) => (v == null ? '—' : pc.fmt[k](+v));
+pc.tone = (v) => (v == null ? '' : +v <= 0 ? 'good' : 'bad');
+dash.draw('lede', (el) => {
+  const d = pc.dal(); if (!d) { el.textContent = '—'; return; }
+  const w = pc.weeks();
+  el.textContent = `Through Week ${w[w.length - 1].week}, Dallas ranks ${pc.ord(d.vs_exp_rank)} of 32 in EPA allowed vs expected: ${pc.ord(d.pass_vs_rank)} against the pass and ${pc.ord(d.run_vs_rank)} against the run.`;
+});
+dash.draw('stamp', (el) => {
+  const m = pc.get('meta'), c = pc.get('def_meta'); if (!m || !c) { el.textContent = ''; return; }
+  el.textContent = 'Updated ' + d3.utcFormat('%b %-d, %Y')(new Date(m.built)) + '. League games through Week ' + m.league_through_week + '. Dallas blitz and box charting through Week ' + c.charted_week + '.';
+});
+dash.draw('rank', (el) => { const d = pc.dal(); el.textContent = d ? pc.ord(d[el.dataset.field]) : '—'; });
+dash.draw('kpi', (el) => { const d = pc.dal(); el.textContent = d ? pc.f(d[el.dataset.field], el.dataset.fmt) : '—'; });
+dash.draw('g_kpi', (el) => { const g = pc.selGame(); el.textContent = g ? pc.f(g[el.dataset.field], el.dataset.fmt) : '—'; });
+dash.draw('g_rank', (el) => { const g = pc.selGame(); el.textContent = g && g[el.dataset.field] != null ? pc.ord(g[el.dataset.field]) + ' of ' + g.teams : '—'; });
+dash.onData(() => {
+  const d = pc.dal(), g = pc.selGame();
+  [['.rk[data-rank]', 'data-rank', d], ['.rk[data-g-rank]', 'data-g-rank', g]].forEach(([q, a, o]) => document.querySelectorAll(q).forEach((e) => {
+    const k = o ? +o[e.getAttribute(a)] : null; e.classList.toggle('good', !!k && k <= 8); e.classList.toggle('bad', !!k && k >= 25);
+  }));
+});
+/* callers */
+dash.draw('caller_note', (el) => {
+  const m = pc.get('def_meta'), r = pc.get('def_callers'); if (!m || !r) { el.textContent = '—'; return; }
+  let s = 'EPA allowed vs expected for each caller. The line is the 90% range from resampling games. ';
+  const c = m.change;
+  if (c) {
+    const n = r.find((d) => d.caller === c.new).games, sure = c.lo > 0 || c.hi < 0, last = (x) => x.split(' ').pop();
+    s += Math.abs(c.diff) < 0.02 ? `Since ${last(c.new)} took over for ${last(c.old)}, the defense has played at about the same level. `
+      : `The defense has allowed ${d3.format('.3f')(Math.abs(c.diff))} ${c.diff < 0 ? 'less' : 'more'} EPA per play under ${last(c.new)} than under ${last(c.old)}. `;
+    s += sure ? 'That gap is bigger than game-to-game noise.' : `With only ${n} games under ${last(c.new)}, the true change could run from ${d3.format('+.2f')(c.lo)} to ${d3.format('+.2f')(c.hi)}.`;
+  }
+  el.textContent = s;
+});
+dash.draw('caller_chart', (el) => {
+  const rows = pc.get('def_callers'); if (!rows) { pc.fail(el, dash.data('def_callers'), 'the play-callers'); return; }
+  el.replaceChildren();
+  const W = el.clientWidth || 600, nar = W < 480, rh = nar ? 66 : 46, m = { l: nar ? 8 : 190, r: 24, t: 4, b: 26 }, H = m.t + rows.length * rh + m.b;
+  const lim = [Math.min(-0.05, d3.min(rows, (d) => d.lo)), Math.max(0.05, d3.max(rows, (d) => d.hi)) * 1.05], x = d3.scaleLinear(lim, [m.l, W - m.r]).nice();
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', 'EPA allowed vs expected by play-caller with 90 percent range.');
+  svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(nar ? 4 : 7).tickFormat(d3.format('+.2f')).tickSize(3));
+  svg.append('line').attr('class', 'ref').attr('x1', x(0)).attr('x2', x(0)).attr('y1', m.t).attr('y2', H - m.b);
+  rows.forEach((d, i) => {
+    const y = m.t + i * rh + (nar ? 46 : rh / 2);
+    svg.append('text').attr('class', 'lab').attr('x', 0).attr('y', nar ? y - 30 : y + 4).text(`${d.caller}, ${d.season} (${d.games} games)`);
+    svg.append('line').attr('x1', x(d.lo)).attr('x2', x(d.hi)).attr('y1', y).attr('y2', y).style('stroke', 'var(--c-dal)').style('stroke-width', 3).style('opacity', .35);
+    svg.append('circle').attr('cx', x(d.vs_exp)).attr('cy', y).attr('r', 6).style('fill', 'var(--c-dal)');
+    svg.append('text').attr('class', 'val').attr('x', x(d.vs_exp)).attr('y', y - 10).attr('text-anchor', 'middle').text(pc.fmt.epa(d.vs_exp));
+  });
+});
+pc.table = (el, name, n, rows, fill) => {
+  const r = dash.data(name); el.replaceChildren();
+  if (r.status !== 'ok') { pc.emptyRow(el, r.status === 'error' ? 'Could not load this table.' : '—', n); return; }
+  const rr = rows(r.data); if (!rr.length) { pc.emptyRow(el, 'Nothing to show yet.', n); return; }
+  rr.forEach((d) => { const tr = document.createElement('tr'); fill(tr, d); el.appendChild(tr); });
+};
+dash.draw('callers_tbody', (el) => pc.table(el, 'def_callers', 10, (a) => a, (tr, d) => {
+  pc.cell(tr, d.caller, 'l'); pc.cell(tr, `${d.season}, W${d.first_week}–${d.last_week}`, 'l'); pc.cell(tr, d.games); pc.cell(tr, pc.f(d.epa, 'epa'));
+  ['vs_exp', 'pass_vs', 'run_vs'].forEach((k) => pc.cell(tr, pc.f(d[k], 'epa'), pc.tone(d[k])));
+  pc.cell(tr, pc.f(d.success, 'pct')); pc.cell(tr, pc.f(d.big_rate, 'pct1')); pc.cell(tr, pc.f(d.blitz_oe, 'pts'));
+}));
+/* game */
+dash.draw('game_pick', (sel) => {
+  sel.replaceChildren(...pc.weeks().reverse().map((d) => new Option('Week ' + d.week + ' vs ' + d.opp, d.week)));
+  sel.value = String(pc.selWeek()); sel.onchange = () => dash.setParams({ week: +sel.value });
+});
+dash.draw('game_title', (el) => { const g = pc.selGame(); el.textContent = g ? 'Week ' + g.week + ' vs ' + g.opp : '—'; });
+dash.draw('game_summary', (el) => {
+  const g = pc.selGame(); if (!g) { el.textContent = '—'; return; }
+  el.textContent = `${g.caller} called it. ${g.opp} ran ${g.plays} plays for ${pc.fmt.epa(g.epa)} EPA per play. An average defense would have allowed ${pc.fmt.epa(g.expected)}, so Dallas was ${d3.format('.3f')(Math.abs(g.vs_exp))} ${g.vs_exp > 0 ? 'worse' : 'better'} than expected, ${pc.ord(g.vs_exp_rank)} of ${g.teams} defenses that week.`;
+});
+dash.draw('g_blitz', (el) => { const g = pc.selGame(); el.textContent = g && g.charted >= g.passes / 2 ? pc.f(g.blitz, 'pct') : '—'; });
+dash.draw('blitz_note', (el) => {
+  const g = pc.selGame(); el.textContent = !g ? '—' : !g.charted ? 'Not charted yet.' : `${g.charted} of ${g.passes} pass plays charted. Expected ${pc.f(g.blitz_exp, 'pct')}.`;
+});
+dash.draw('g_plays', (el) => { const bad = el.dataset.kind === 'bad';
+  pc.table(el, 'def_plays', 6, (a) => a.filter((d) => +d.week === pc.selWeek() && (bad ? d.epa > 0 : d.epa < 0)).sort((p, q) => (bad ? q.epa - p.epa : p.epa - q.epa)).slice(0, bad ? 5 : 3), (tr, d) => {
+    pc.cell(tr, 'Q' + d.qtr, 'l'); pc.cell(tr, d.situation, 'l'); pc.cell(tr, d.score, 'l'); pc.cell(tr, d.look || 'Not charted yet', 'l'); pc.cell(tr, d3.format('+.2f')(d.epa), pc.tone(d.epa)); pc.cell(tr, d.play, 'l wrap');
+  });
+});
+/* weekly bars */
+dash.draw('weeks_chart', (el) => {
+  if (pc.fail(el, dash.data('def_weeks'), 'the weekly results')) return; el.replaceChildren();
+  const rows = pc.weeks(), sel = pc.selWeek(), W = el.clientWidth || 600, tip = pc.tip(el), lim = d3.max(rows, (d) => Math.abs(d.vs_exp)) * 1.12;
+  const col = (d) => (d.vs_exp <= 0 ? 'var(--color-ok)' : 'var(--color-bad)'), op = (d) => (+d.week === sel ? 1 : .5), bold = (d) => (+d.week === sel ? 600 : null);
+  const say = (ev, d) => pc.showTip(tip, el, ev, `Week ${d.week} vs ${d.opp}`, [['Vs expected', pc.fmt.epa(d.vs_exp)], ['Pass', pc.f(d.pass_vs, 'epa')], ['Run', pc.f(d.run_vs, 'epa')], ['Caller', d.caller]]);
+  const svg = d3.select(el).append('svg').attr('role', 'img').attr('aria-label', 'Dallas EPA allowed vs expected in each game, with weekly rank.');
+  if (W < 560) {
+    const rh = 26, m = { t: 6, b: 24, l: 64, r: 44 }, H = m.t + rows.length * rh + m.b, x = d3.scaleLinear([-lim, lim], [m.l + 34, W - m.r]).nice();
+    svg.attr('viewBox', `0 0 ${W} ${H}`).attr('height', H);
+    svg.append('line').attr('class', 'ref').attr('x1', x(0)).attr('x2', x(0)).attr('y1', m.t).attr('y2', H - m.b).style('stroke-dasharray', 'none');
+    svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(3).tickFormat(d3.format('+.1f')).tickSize(3));
+    const g = svg.append('g').selectAll('g').data(rows).join('g').attr('transform', (d, i) => `translate(0,${m.t + i * rh})`).style('cursor', 'pointer').on('click', (ev, d) => pc.pick(d.week));
+    g.append('rect').attr('width', W).attr('height', rh).style('fill', 'transparent');
+    g.append('text').attr('class', 'lab').attr('y', rh / 2 + 4).style('font-weight', bold).text((d) => 'W' + d.week + ' ' + d.opp);
+    g.append('rect').attr('x', (d) => Math.min(x(0), x(d.vs_exp))).attr('y', 5).attr('height', rh - 10).attr('width', (d) => Math.max(1, Math.abs(x(d.vs_exp) - x(0)))).attr('rx', 2).style('fill', col).style('opacity', op);
+    g.append('text').attr('class', 'val').attr('y', rh / 2 + 4).attr('text-anchor', (d) => (d.vs_exp >= 0 ? 'start' : 'end')).attr('x', (d) => x(d.vs_exp) + (d.vs_exp >= 0 ? 4 : -4)).text((d) => pc.ord(d.vs_exp_rank));
+    return;
+  }
+  const H = 280, m = { t: 22, r: 8, b: 42, l: 50 }, x = d3.scaleBand(rows.map((d) => d.game), [m.l, W - m.r]).padding(.25), y = d3.scaleLinear(d3.extent([0, ...rows.map((d) => d.vs_exp * 1.15)]), [H - m.b, m.t]).nice(), cx = (d) => x(d.game) + x.bandwidth() / 2;
+  svg.attr('viewBox', `0 0 ${W} ${H}`).attr('height', H);
+  svg.append('g').attr('class', 'grid').selectAll('line').data(y.ticks(5)).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y);
+  svg.append('g').attr('class', 'axis').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(d3.format('+.1f')).tickSize(0)).call((g) => g.select('.domain').remove());
+  svg.append('line').attr('class', 'ref').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0)).attr('y2', y(0)).style('stroke-dasharray', 'none');
+  const g = svg.append('g').selectAll('g').data(rows).join('g').style('cursor', 'pointer').on('click', (ev, d) => pc.pick(d.week)).on('pointerenter pointermove', say).on('pointerleave', () => { tip.hidden = true; });
+  g.append('rect').attr('x', (d) => x(d.game)).attr('width', x.bandwidth()).attr('y', (d) => Math.min(y(0), y(d.vs_exp))).attr('height', (d) => Math.max(1, Math.abs(y(d.vs_exp) - y(0)))).attr('rx', 2).style('fill', col).style('opacity', op);
+  g.append('text').attr('class', 'val').attr('text-anchor', 'middle').attr('x', cx).attr('y', (d) => (d.vs_exp >= 0 ? y(d.vs_exp) - 5 : y(d.vs_exp) + 13)).style('font-weight', bold).text((d) => pc.ord(d.vs_exp_rank));
+  g.append('text').attr('class', 'lab').attr('text-anchor', 'middle').attr('x', cx).attr('y', H - m.b + 16).style('font-weight', bold).text((d) => 'W' + d.week);
+  g.append('text').attr('class', 'lab').attr('text-anchor', 'middle').attr('x', cx).attr('y', H - m.b + 30).text((d) => d.opp);
+  const swap = rows.findIndex((d, i) => i && d.caller !== rows[i - 1].caller);
+  if (swap > 0) { const sx = x(rows[swap].game) - x.step() * x.paddingInner() / 2; svg.append('line').attr('class', 'ref').attr('x1', sx).attr('x2', sx).attr('y1', m.t - 8).attr('y2', H - m.b);
+    svg.append('text').attr('class', 'lab').attr('x', sx + 5).attr('y', m.t - 8).text(rows[swap].caller.split(' ').pop() + ' takes over'); }
+});
+/* tendencies */
+pc.span = 'season';
+dash.draw('tend_pick', (sel) => {
+  const a = pc.get('def_tend') || []; sel.replaceChildren(...[...new Set(a.map((d) => d.span))].map((s) => new Option(s === 'season' ? 'Season' : s, s)));
+  sel.value = pc.span; sel.onchange = () => { pc.span = sel.value; dash.draw('tend_tbody'); };
+});
+dash.draw('tend_tbody', (el) => pc.table(el, 'def_tend', 9, (a) => a.filter((d) => d.span === pc.span).sort((p, q) => p.order - q.order), (tr, d) => {
+  pc.cell(tr, d.slot, 'l'); pc.cell(tr, d.plays); pc.cell(tr, d.drop);
+  const b = pc.cell(tr, d.drop ? pc.f(d.blitz, 'pct') : '—'); if (d.drop < 15) b.style.opacity = .45;
+  pc.cell(tr, pc.f(d.lg_blitz, 'pct')); pc.cell(tr, d.box == null ? '—' : d3.format('.1f')(d.box)); pc.cell(tr, d3.format('.1f')(d.lg_box));
+  pc.cell(tr, pc.f(d.vs_exp, 'epa'), pc.tone(d.vs_exp)); pc.cell(tr, pc.ord(d.rank));
+}));
+dash.draw('rush_tbody', (el) => pc.table(el, 'def_rush', 8, (a) => a, (tr, d) => {
+  pc.cell(tr, d.slot, 'l'); pc.cell(tr, d.n); pc.cell(tr, pc.f(d.share, 'pct')); pc.cell(tr, pc.f(d.lg_share, 'pct'));
+  pc.cell(tr, pc.f(d.epa, 'epa'), d.epa <= d.lg_epa ? 'good' : 'bad'); pc.cell(tr, pc.f(d.lg_epa, 'epa')); pc.cell(tr, pc.f(d.success, 'pct')); pc.cell(tr, pc.f(d.lg_success, 'pct'));
+}));
+/* scatter */
+dash.draw('scatter', (el) => {
+  if (pc.fail(el, dash.data('def_season'), 'the league results')) return; el.replaceChildren();
+  const rows = pc.get('def_season'), W = el.clientWidth || 600, H = Math.min(440, Math.max(320, W * .55)), m = { t: 14, r: 18, b: 42, l: 54 };
+  const sc = (k, rg) => { const e = d3.extent(rows, (d) => d[k]), p = (e[1] - e[0]) * .08; return d3.scaleLinear([e[1] + p, e[0] - p], rg); };
+  const x = sc('pass_vs', [m.l, W - m.r]), y = sc('run_vs', [H - m.b, m.t]);
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', 'Every defense: pass and run EPA allowed vs expected, Dallas highlighted.');
+  svg.append('g').attr('class', 'grid').selectAll('line').data(y.ticks(5)).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y);
+  svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(5).tickFormat(d3.format('+.2f')).tickSize(3));
+  svg.append('g').attr('class', 'axis').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(d3.format('+.2f')).tickSize(0)).call((g) => g.select('.domain').remove());
+  svg.append('line').attr('class', 'ref').attr('x1', x(0)).attr('x2', x(0)).attr('y1', m.t).attr('y2', H - m.b);
+  svg.append('line').attr('class', 'ref').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0)).attr('y2', y(0));
+  svg.append('text').attr('class', 'lab').attr('x', W - m.r).attr('y', H - 6).attr('text-anchor', 'end').text('Better pass defense →');
+  svg.append('text').attr('class', 'lab').attr('x', m.l + 4).attr('y', m.t + 2).text('↑ Better run defense');
+  const pts = rows.map((d) => ({ d, px: x(d.pass_vs), py: y(d.run_vs), dal: d.team === 'DAL' })), used = pts.map((p) => [p.px - 5, p.px + 5, p.py - 5, p.py + 5]);
+  used.push([m.l, m.l + 140, 0, m.t + 6]);
+  pts.sort((a, b) => b.dal - a.dal).forEach((p) => { const w = p.d.team.length * 8 + 4;
+    for (const s of [1, -1]) { const b = s > 0 ? [p.px + 8, p.px + 8 + w, p.py - 7, p.py + 7] : [p.px - 8 - w, p.px - 8, p.py - 7, p.py + 7];
+      if (b[0] >= m.l && b[1] <= W && !used.some((u) => b[0] < u[1] && b[1] > u[0] && b[2] < u[3] && b[3] > u[2])) { used.push(b); p.s = s; break; } } });
+  const tip = pc.tip(el), g = svg.append('g').selectAll('g').data(pts.reverse()).join('g').attr('transform', (p) => `translate(${p.px},${p.py})`);
+  g.append('circle').attr('r', (p) => (p.dal ? 7 : 4)).style('fill', (p) => (p.dal ? 'var(--c-dal)' : 'var(--cds-chart-muted)'));
+  g.filter((p) => p.s).append('text').attr('class', (p) => (p.dal ? 'val' : 'lab')).attr('x', (p) => 9 * p.s).attr('y', 4).attr('text-anchor', (p) => (p.s > 0 ? 'start' : 'end')).style('font-weight', (p) => (p.dal ? 600 : null)).text((p) => p.d.team);
+  g.append('circle').attr('r', 12).style('fill', 'transparent').on('pointerenter pointermove', (ev, p) => pc.showTip(tip, el, ev, p.d.team, [['Overall', pc.fmt.epa(p.d.vs_exp) + ' (' + pc.ord(p.d.vs_exp_rank) + ')'], ['Pass', pc.fmt.epa(p.d.pass_vs) + ' (' + pc.ord(p.d.pass_vs_rank) + ')'], ['Run', pc.fmt.epa(p.d.run_vs) + ' (' + pc.ord(p.d.run_vs_rank) + ')']])).on('pointerleave', () => { tip.hidden = true; });
+});
+dash.draw('weeks_tbody', (el) => pc.table(el, 'def_weeks', 12, () => pc.weeks(), (tr, d) => {
+  tr.className = 'click' + (+d.week === pc.selWeek() ? ' sel' : ''); tr.onclick = () => pc.pick(d.week);
+  pc.cell(tr, 'Week ' + d.week + ' vs ' + d.opp, 'l'); pc.cell(tr, d.caller, 'l'); pc.cell(tr, d.plays); pc.cell(tr, pc.f(d.epa, 'epa')); pc.cell(tr, pc.f(d.vs_exp, 'epa'), pc.tone(d.vs_exp)); pc.cell(tr, pc.ord(d.vs_exp_rank));
+  pc.cell(tr, pc.f(d.pass_vs, 'epa'), pc.tone(d.pass_vs)); pc.cell(tr, pc.f(d.run_vs, 'epa'), pc.tone(d.run_vs)); pc.cell(tr, d.series_vs == null ? '—' : d3.format('+.1f')(d.series_vs)); pc.cell(tr, d.bigs); pc.cell(tr, d.takeaways); pc.cell(tr, d.charted >= d.passes / 2 ? pc.f(d.blitz, 'pct') : '—');
+}));
+</script>
+</body>
+</html>

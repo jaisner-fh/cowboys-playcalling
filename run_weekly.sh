@@ -15,3 +15,5 @@ python $P/grade_fourth.py "$WORK/fourth_model.parquet" "$WORK/fourth.parquet" > 
 echo "== go/kick/punt"; python $P/fourth_decisions.py "$DATA" "$WORK/decisions.parquet" $SEASON > "$WORK/log_decisions.txt"
 echo "== grades";       python $P/grades.py "$WORK/snaps.parquet" "$WORK/scored.parquet" "$WORK/fourth.parquet" "$WORK/grades" > "$WORK/log_grades.txt"
 echo "== site";         python $P/export_site.py "$WORK/scored.parquet" "$WORK/grades" "$WORK/fourth.parquet" docs/data "$WORK/decisions.parquet" "$DATA"
+echo "== defense";      python $P/defense.py "$WORK/snaps.parquet" "$DATA" docs/data
+echo "== scores";       python $P/scores.py "$DATA" docs/data $SEASON || echo "scores step failed; the other pages still update"

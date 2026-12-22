@@ -96,10 +96,14 @@ html, body { margin: 0; background: var(--color-bg); color: var(--color-fg); fon
 .pc-notes p { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); line-height: 1.6; max-width: 80ch; }
 footer { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin-top: var(--cds-gap-xl); }
 footer a { color: inherit; }
+.pc-nav { display: flex; gap: 8px; margin: 0 0 var(--cds-gap-lg); }
+.pc-nav a { color: var(--color-fg-muted); text-decoration: none; font-weight: 600; padding: 8px 14px; border: 1px solid var(--color-border-line); border-radius: 8px; background: var(--color-panel); }
+.pc-nav a[aria-current] { color: var(--c-dal); border-color: var(--c-dal); }
 </style>
 </head>
 <body>
 <div class="wrap">
+<nav class="pc-nav" aria-label="Pages"><a href="index.html" aria-current="page">Offense</a><a href="defense.html">Defense</a><a href="scores.html">Scores</a></nav>
 <div class="pc">
   <header class="pc-head" id="top">
     <p class="pc-kicker">Weekly report card</p>
