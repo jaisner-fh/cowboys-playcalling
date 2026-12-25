@@ -733,3 +733,11 @@ week,game,live,bet,pick,line,odds,cost,result,profit,clv
 15,2026_15_NE_KC,0,spread,NE,10.5,-109.0,,W,0.9174,
 15,2026_15_NE_KC,0,moneyline,NE,,468.0,,W,4.68,
 15,2026_15_NE_KC,0,total,over,36.5,-124.0,,W,0.8065,
+16,2026_16_HOU_PHI,1,spread,PHI,7.0,-106.0,,W,0.9434,0.5
+16,2026_16_HOU_PHI,1,moneyline,PHI,,282.0,,L,-1.0,
+16,2026_16_HOU_PHI,1,kalshi,PHI,,,0.2631,L,-1.0,
+16,2026_16_HOU_PHI,1,total,over,35.5,-112.0,,L,-1.0,0.0
+16,2026_16_GB_CHI,1,spread,CHI,-3.5,-101.0,,L,-1.0,0.0
+16,2026_16_GB_CHI,1,moneyline,CHI,,-175.0,,W,0.5714,
+16,2026_16_GB_CHI,1,kalshi,CHI,,,0.6463,W,0.5473,
+16,2026_16_GB_CHI,1,total,over,48.5,-104.0,,L,-1.0,-1.0
