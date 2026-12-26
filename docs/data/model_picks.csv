@@ -741,3 +741,7 @@ week,game,live,bet,pick,line,odds,cost,result,profit,clv
 16,2026_16_GB_CHI,1,moneyline,CHI,,-175.0,,W,0.5714,
 16,2026_16_GB_CHI,1,kalshi,CHI,,,0.6463,W,0.5473,
 16,2026_16_GB_CHI,1,total,over,48.5,-104.0,,L,-1.0,-1.0
+16,2026_16_BUF_DEN,1,spread,DEN,3.0,-107.0,,L,-1.0,0.0
+16,2026_16_BUF_DEN,1,moneyline,DEN,,145.0,,L,-1.0,
+16,2026_16_BUF_DEN,1,kalshi,DEN,,,0.4067,L,-1.0,
+16,2026_16_BUF_DEN,1,total,under,52.5,-111.0,,W,0.9009,-1.0
