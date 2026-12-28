@@ -15,7 +15,7 @@ For every snap:
 | Situation | What the average call is worth in that spot |
 | Call value | What the call actually made was expected to add over the average call (league average this season = 0) |
 | Execution | What the play gained beyond what the call was expected to gain |
-| EPA cost | The gap between the model's best call and the one made |
+| EPA cost | The gap between the best call with at least 100 similar plays behind it and the one made |
 
 Situation + call value + execution adds up to the snap's actual EPA.
 
@@ -29,6 +29,10 @@ Other measures on the page:
 - 4th and short play call: win probability given up vs the best choice of sneak, run or pass by formation on 4th and 1 or 2, with a small ball-spot adjustment from 2017 tracking data.
 
 Tested out of sample (trained through 2024, scored on 2025 and 2026), calls the model preferred did better in real results. Known soft spots: it overrates passes on 2nd and 3rd and short, and it is a little high on under-center passes. Treat one snap as a flag to rewatch, not a verdict. One game's call value is small next to its execution. The season trend is the signal.
+
+The costliest-calls list only compares a call with options that have at least 100 similar plays since 2018 (same call and down, distance within 25%, field position within 10 yards, or 5 yards inside either 10). When the model's favorite has fewer, the snap goes in a separate table. `MIN_HIST` in `call_value.py` and `export_site.py` sets the cutoff. Call value and the team ranks don't use it.
+
+With a 4th-quarter lead of 1 to 16, calls are graded by win probability instead of expected points, because expected points give no credit for burning clock. The result is converted back to expected points and feeds call value, the ranks and the costliest lists. Held out by season, 2021 to 2026, calls that matched this model gained 0.22 points of win probability more per snap than calls that didn't (90% range 0.08 to 0.36); for the expected-points model the edge was about zero. Final wins are too noisy to confirm it. The season's costliest list also leaves out games under 5% or over 95%.
 
 It grades the choice of call, not the design, the personnel or the read.
 

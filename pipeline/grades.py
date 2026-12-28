@@ -54,7 +54,7 @@ st.to_csv(f'{OUT}/season_to_date.csv', index=False)
 # every team's snaps
 d = sc.copy()
 d['situation_text'] = d.apply(lambda r: f"{int(r.down)}{['st','nd','rd'][int(r.down)-1]} & {'Goal' if r.goal_to_go == 1 else int(r.ydstogo)} at {'own' if r.yardline_100 > 50 else 'opp'} {int(r.yardline_100 if r.yardline_100 <= 50 else 100 - r.yardline_100)}", axis=1)
-keep = ['season','week','game_id','posteam','defteam','qtr','game_seconds_remaining','down','ydstogo','yardline_100','score_differential','situation_text','call','best','x_chosen','x_best','x_sit','call_value','call_cost','epa','execution','desc']
+keep = ['season','week','game_id','posteam','defteam','qtr','game_seconds_remaining','down','ydstogo','yardline_100','score_differential','situation_text','call','best','x_chosen','x_best','x_sit','call_value','call_cost','best_hist','backed','backed_cost','lead_mode','wp_cost','vegas_wp','epa','execution','desc']
 d[keep].to_parquet(f'{OUT}/snaps_detail.parquet', index=False)
 dw = tg[tg.posteam == TEAM].sort_values('week')
 print('weeks graded', sorted(tg.week.unique())[-3:], '| team-games', len(tg))

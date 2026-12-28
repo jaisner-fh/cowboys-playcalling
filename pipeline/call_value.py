@@ -26,10 +26,48 @@ te['x_sit'] = sit.predict(X)
 te['x_chosen'] = [te.at[i, 'x_' + c] for i, c in zip(te.index, te.call)]
 opts = te[['x_' + c for c in CALLS]]
 te['x_best'] = opts.max(axis=1); te['best'] = opts.idxmax(axis=1).str[2:]
+# history behind each option: training snaps with the same call and down, distance within 25% (at least 1 yard),
+# and field position within 10 yards (5 inside either 10). A best call with under MIN_HIST of them is a leap, not a finding.
+MIN_HIST = 100
+def history(tr, te):
+    H = np.zeros((4, len(CALLS), 41, 100))
+    np.add.at(H, (tr.down.astype(int).values, tr.call.map(CALLS.index).values, tr.ydstogo.clip(1, 40).astype(int).values, tr.yardline_100.astype(int).values), 1)
+    out = np.empty((len(te), len(CALLS)))
+    for i, (d, y, f) in enumerate(zip(te.down.astype(int), te.ydstogo.clip(1, 40).astype(int), te.yardline_100.astype(int))):
+        w = max(1, round(0.25 * y)); fw = 5 if f <= 10 or f >= 90 else 10
+        out[i] = H[d, :, max(1, y - w):y + w + 1, max(1, f - fw):f + fw + 1].sum((1, 2))
+    return out
+hist = history(tr, te); row = np.arange(len(te))
+te['best_hist'] = hist[row, te.best.map(CALLS.index).values]
+backed = opts.where(hist >= MIN_HIST).values.astype(float)                 # options with enough history...
+ci = te.call.map(CALLS.index).values; backed[row, ci] = te.x_chosen.values   # ...plus the call that was made
+te['backed'] = [CALLS[i] for i in np.nanargmax(backed, axis=1)]
+te['backed_cost'] = np.nanmax(backed, axis=1) - te.x_chosen
 te['call_value'] = te.x_chosen - te.x_sit          # vs what the average call is worth here
 te['call_cost'] = te.x_best - te.x_chosen          # vs the best call here
-te['execution'] = te.epa - te.x_chosen
+# 4th quarter with a lead of 1 to 16: graded by win probability, which credits burned clock. Expected points don't.
+# Fit on 4th-quarter snaps only, then put back on the EPA scale with the league's rate of win probability per point.
+# Tested on 2021-26 with each season held out, following this model gained 0.22 points of win probability a snap there; following the EPA model gained about 0.
+# Games under 2% or over 98% count as decided (no value, no cost). 'lead_mode' and the two wp_ columns are for the site.
+def lead_mask(z): return (z.qtr == 4) & z.score_differential.between(1, 16)
+FW = F + ['vegas_wp']; q4 = tr[(tr.qtr == 4) & tr.vegas_wpa.notna()]; even = tr[(tr.qtr <= 3) & tr.vegas_wp.between(0.1, 0.9) & tr.vegas_wpa.notna()]
+WP_PER_EPA = np.polyfit(even.epa, even.vegas_wpa, 1)[0]
+te['lead_mode'] = lead_mask(te); ld = te[te.lead_mode]; XW = ld[FW].astype(float)
+W = np.column_stack([gbm(400 if c != 'sneak' else 60).fit(q4.loc[q4.call == c, FW].astype(float), q4.loc[q4.call == c, 'vegas_wpa']).predict(XW) for c in CALLS])
+W[ld.ydstogo.values > 2, CALLS.index('sneak')] = np.nan
+wsit = gbm(400).fit(q4[FW].astype(float), q4.vegas_wpa).predict(XW)
+r2 = np.arange(len(ld)); c2 = ld.call.map(CALLS.index).values; made = W[r2, c2]
+W = np.where(hist[te.lead_mode.values] >= MIN_HIST, W, np.nan); W[r2, c2] = made
+open_ = ld.vegas_wp.between(0.02, 0.98).values
+val = np.where(open_, made - wsit, 0.0); cost = np.where(open_, np.nanmax(W, axis=1) - made, 0.0)
+val = np.where(open_, val - val[open_].mean(), 0.0) / WP_PER_EPA + te.loc[~te.lead_mode, 'call_value'].mean()      # centered like the rest
+te['epa_call_value'] = te.call_value
+te['wp_cost'] = np.nan; te.loc[ld.index, 'wp_cost'] = 100 * cost
+te.loc[ld.index, 'call_value'] = val; te.loc[ld.index, 'backed_cost'] = cost / WP_PER_EPA
+te.loc[ld.index, 'backed'] = [CALLS[i] for i in np.nanargmax(W, axis=1)]
+te['execution'] = te.epa - te.x_sit - te.call_value
 te.to_parquet(OUT)
+if MODE == 'test': te['call_value'] = te.epa_call_value
 if MODE != 'test': print('scored', len(te), 'snaps'); sys.exit()
 
 print(f'train 2018-24 {len(tr)} snaps | test 2025-26 {len(te)} snaps')

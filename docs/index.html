@@ -299,18 +299,26 @@ footer a { color: inherit; }
 
   <section class="pc-sec" id="costly">
     <h2>Costliest calls this season</h2>
-    <p class="pc-sub">The 15 snaps where the chosen call gave up the most expected points against the model's best call. Snaps in the last minute of each half are left out.</p>
+    <p class="pc-sub">The 15 snaps where the chosen call gave up the most expected points against the best call with at least 100 similar plays behind it since 2018. Left out: the last minute of each half, and games already decided (win probability under 5% or over 95%). With a 4th-quarter lead of 16 or less, calls are graded by win probability, so running the clock counts, then converted to expected points. Those rows say "by win prob."</p>
     <div class="pc-card pc-tablewrap">
       <table class="pc-table">
         <thead><tr><th>#</th><th>Wk</th><th class="l">Opp</th><th class="l">Situation</th><th class="l">Score</th><th class="l">Call</th><th class="l">Model's best</th><th>EPA cost</th><th>Result EPA</th><th class="l">Play</th></tr></thead>
         <tbody data-draw="costly_tbody"></tbody>
       </table>
     </div>
+    <h3>Little history behind the model's pick</h3>
+    <p class="pc-sub">These would have made the list on the model's raw numbers, but its favorite call has fewer than 100 similar plays since 2018. Read them as a guess about something teams rarely try, not as a mistake. The last two columns compare the call with the best option that does have the history.</p>
+    <div class="pc-card pc-tablewrap">
+      <table class="pc-table">
+        <thead><tr><th>Wk</th><th class="l">Opp</th><th class="l">Situation</th><th class="l">Call</th><th class="l">Model's pick</th><th>Similar plays</th><th>Raw EPA cost</th><th class="l">Best with history</th><th>EPA cost</th></tr></thead>
+        <tbody data-draw="thin_tbody"></tbody>
+      </table>
+    </div>
   </section>
 
   <details class="pc-notes" id="notes">
     <summary>How the grade works</summary>
-    <p>Expected points come from five models trained on every 1st to 3rd down run and pass from 2018 to 2025, one per call type: run under center, run from shotgun, pass under center, pass from shotgun, and QB sneak on 2 yards or less. Each knows down, distance, field position, score, clock, timeouts and both teams' rolling form over their previous 10 games. Call value is the chosen call's expected EPA minus the average across calls, centered so the league's average call this season is zero. EPA cost is the gap between the model's best call and the one made.</p>
+    <p>Expected points come from five models trained on every 1st to 3rd down run and pass from 2018 to 2025, one per call type: run under center, run from shotgun, pass under center, pass from shotgun, and QB sneak on 2 yards or less. Each knows down, distance, field position, score, clock, timeouts and both teams' rolling form over their previous 10 games. Call value is the chosen call's expected EPA minus the average across calls, centered so the league's average call this season is zero. EPA cost is the gap between the best call and the one made, counting only calls with at least 100 similar plays since 2018 (same call and down, distance within 25%, field position within 10 yards, or 5 yards inside either 10). With a 4th-quarter lead of 1 to 16, both numbers come from win probability models instead, because expected points give no credit for burning clock. They are converted back to expected points so everything adds up.</p>
     <p>Tested out of sample (trained through 2024, scored on 2025 and 2026), the calls the model preferred did better in real results, and its 1st-and-10 run vs pass gap matched what actually happened. Known soft spots: it overrates passes on 2nd and 3rd and short, and it is a little high on under-center passes, so treat a single snap as a flag to rewatch, not a verdict. A game's call value is small next to its execution, so one week is mostly noise. The season trend is the signal.</p>
     <p>First down: the expected pass rate is nflverse's pass probability for each snap (down, distance, field position, score, clock), so "vs expected" compares {team} with what NFL teams usually call in the same spots. QB scrambles count as pass calls, since the play called was a pass. Call value by down splits the same call grade used above, so a good 2nd and 3rd down can't hide a bad 1st down.</p>
     <p>Go, kick or punt: for every 4th down, {team's} win probability is worked out three ways. Going for it uses the chance of converting from that distance and spot (every 4th-down try since 2019) and the typical gain when it works. Kicking uses the make rate by distance since 2022, a kickoff after a make (the median start under the current kickoff rules) and the spot of the kick after a miss. Punting uses where opponents start after punts from that spot since 2022. Win probability comes from a model fit to match nflverse's (average error under a point). The model is more aggressive than most coaches, so a call under a point apart is treated as a toss-up.</p>
@@ -411,12 +419,12 @@ dash.draw('game_costly', (el) => {
   const r = dash.data('game_calls'); el.replaceChildren();
   if (r.status !== 'ok') { pc.emptyRow(el, r.status === 'error' ? 'Could not load the plays.' : '—', 8); return; }
   const wk = pc.selWeek();
-  const rows = r.data.filter((d) => +d.week === wk && !d.late).sort((a, b) => b.call_cost - a.call_cost).slice(0, 5);
+  const rows = r.data.filter((d) => +d.week === wk && !d.late).sort((a, b) => b.backed_cost - a.backed_cost).slice(0, 5);
   if (!rows.length) { pc.emptyRow(el, 'No graded plays for this game.', 8); return; }
   rows.forEach((d) => {
     const tr = document.createElement('tr');
-    pc.cell(tr, 'Q' + d.qtr, 'l'); pc.cell(tr, d.situation_text, 'l'); pc.cell(tr, d.score, 'l'); pc.cell(tr, d.call_label, 'l'); pc.cell(tr, d.best_label, 'l');
-    pc.cell(tr, d3.format('.2f')(+d.call_cost), +d.call_cost >= 0.15 ? 'bad' : ''); pc.cell(tr, d3.format('+.2f')(+d.epa)); pc.cell(tr, d.play, 'l wrap');
+    pc.cell(tr, 'Q' + d.qtr, 'l'); pc.cell(tr, d.situation_text, 'l'); pc.cell(tr, d.score, 'l'); pc.cell(tr, d.call_label, 'l'); pc.cell(tr, d.backed_label + (d.lead_mode ? ' (by win prob.)' : ''), 'l');
+    pc.cell(tr, d3.format('.2f')(+d.backed_cost), +d.backed_cost >= 0.15 ? 'bad' : ''); pc.cell(tr, d3.format('+.2f')(+d.epa)); pc.cell(tr, d.play, 'l wrap');
     el.appendChild(tr);
   });
 });
@@ -748,8 +756,20 @@ dash.draw('costly_tbody', (el) => {
   r.data.slice().sort((a, b) => a.rank - b.rank).forEach((d) => {
     const tr = document.createElement('tr');
     pc.cell(tr, d.rank); pc.cell(tr, d.week); pc.cell(tr, d.defteam, 'l'); pc.cell(tr, d.situation_text, 'l'); pc.cell(tr, d.score, 'l');
-    pc.cell(tr, d.call_label, 'l'); pc.cell(tr, d.best_label, 'l');
-    pc.cell(tr, d3.format('.2f')(+d.call_cost), 'bad'); pc.cell(tr, d3.format('+.2f')(+d.epa)); pc.cell(tr, d.play, 'l wrap');
+    pc.cell(tr, d.call_label, 'l'); pc.cell(tr, d.backed_label + (d.lead_mode ? ' (by win prob.)' : ''), 'l');
+    pc.cell(tr, d3.format('.2f')(+d.backed_cost), 'bad'); pc.cell(tr, d3.format('+.2f')(+d.epa)); pc.cell(tr, d.play, 'l wrap');
+    el.appendChild(tr);
+  });
+});
+dash.draw('thin_tbody', (el) => {
+  const r = dash.data('thin_calls'); el.replaceChildren();
+  if (r.status !== 'ok') { pc.emptyRow(el, r.status === 'error' ? 'Could not load these calls.' : '—', 9); return; }
+  if (!r.data.length) { pc.emptyRow(el, 'None this season.', 9); return; }
+  r.data.slice().sort((a, b) => a.rank - b.rank).forEach((d) => {
+    const tr = document.createElement('tr');
+    pc.cell(tr, d.week); pc.cell(tr, d.defteam, 'l'); pc.cell(tr, d.situation_text, 'l'); pc.cell(tr, d.call_label, 'l'); pc.cell(tr, d.best_label, 'l');
+    pc.cell(tr, d3.format('.0f')(+d.best_hist)); pc.cell(tr, d3.format('.2f')(+d.call_cost));
+    pc.cell(tr, d.backed_label === d.call_label ? 'The call made' : d.backed_label, 'l'); pc.cell(tr, d3.format('.2f')(+d.backed_cost));
     el.appendChild(tr);
   });
 });

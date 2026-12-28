@@ -3,7 +3,7 @@ import sys, pandas as pd, numpy as np
 D = sys.argv[1]; D26 = sys.argv[2]; OUT = sys.argv[3]
 cols = ['game_id','play_id','season','season_type','week','game_date','posteam','defteam','home_team','down','ydstogo','yardline_100','goal_to_go',
         'qtr','game_seconds_remaining','half_seconds_remaining','score_differential','wp','posteam_timeouts_remaining','defteam_timeouts_remaining',
-        'play_type','pass','rush','qb_scramble','sack','shotgun','no_huddle','epa','success','series','series_success','drive','first_down','touchdown','td_team',
+        'play_type','pass','rush','qb_scramble','sack','shotgun','no_huddle','epa','vegas_wp','vegas_wpa','success','series','series_success','drive','first_down','touchdown','td_team',
         'two_point_attempt','rusher_player_id','passer_player_id','desc','xpass','yards_gained','air_yards','fourth_down_converted','fourth_down_failed']
 fr = []
 for y in range(2018, 2027):

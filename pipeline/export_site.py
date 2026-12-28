@@ -77,14 +77,21 @@ for T in TEAMS: put(T, 'by_down', rows[T])
 # costliest calls: five per game, and the season's worst fifteen
 ds = snaps
 ds['half_secs'] = np.where(ds.qtr <= 2, ds.game_seconds_remaining - 1800, ds.game_seconds_remaining)
-ds['call_label'] = ds.call.map(LAB); ds['best_label'] = ds.best.map(LAB); ds['score'] = ds.score_differential.map(score_text)
+ds['call_label'] = ds.call.map(LAB); ds['best_label'] = ds.best.map(LAB); ds['backed_label'] = ds.backed.map(LAB); ds['score'] = ds.score_differential.map(score_text)
 ds['play'] = ds.desc.str.slice(0, 160)
 ds['late'] = ds.half_secs < 60          # last minute of a half: left out of "costliest" lists
-GC = ['week','defteam','qtr','down','situation_text','score','call_label','best_label','call_value','call_cost','epa','late','play']
-for T, z in ds[~ds.late].sort_values('call_cost', ascending=False).groupby('posteam'):
+# ranked against the best call with real history behind it (backed_cost); leaps to a call teams rarely make there are listed on their own
+MIN_HIST = 100
+GC = ['week','defteam','qtr','down','situation_text','score','call_label','best_label','call_value','call_cost','best_hist','backed_label','backed_cost','lead_mode','wp_cost','epa','late','play']
+CC = ['rank','week','defteam','qtr','situation_text','score','call_label','best_label','call_cost','best_hist','backed_label','backed_cost','lead_mode','wp_cost','epa','play']
+for T, z in ds[~ds.late].groupby('posteam'):
+    z = z.sort_values('backed_cost', ascending=False)
     put(T, 'game_calls', z.groupby('week').head(5)[GC])
+    z = z[z.vegas_wp.between(0.05, 0.95)]          # season lists: only games still in doubt
     c = z.head(15).copy(); c['rank'] = range(1, len(c) + 1)
-    put(T, 'costly_calls', c[['rank','week','defteam','qtr','situation_text','score','call_label','best_label','call_cost','epa','play']])
+    put(T, 'costly_calls', c[CC])
+    t = z[~z.lead_mode].sort_values('call_cost', ascending=False).head(15); t = t[t.best_hist < MIN_HIST].copy(); t['rank'] = range(1, len(t) + 1)
+    put(T, 'thin_calls', t[CC])
 # 4th and short decisions
 f = pd.read_parquet(FOURTH); f = f[f.season == f.season.max()].sort_values(['week','game_seconds_remaining'], ascending=[True, False]).copy()
 f['situation_text'] = f.apply(lambda r: f"4th & {int(r.ydstogo)} at {'own' if r.yardline_100 > 50 else 'opp'} {int(r.yardline_100 if r.yardline_100 <= 50 else 100 - r.yardline_100)}", axis=1)

@@ -26,7 +26,7 @@ if MODE == 'list':
 
 SCORED, OUT = sys.argv[3:5]
 p = pd.read_csv(f'{RAW}/callers.csv'); s = pd.read_parquet(SCORED); season = int(s.season.max())
-s['call_value'] -= s.call_value.mean(); s['execution'] = s.epa - s.x_chosen
+s['call_value'] -= s.call_value.mean()
 s = s.merge(p.rename(columns={'team': 'posteam', 'off_play_caller': 'caller'})[['season', 'week', 'posteam', 'caller']], on=['season', 'week', 'posteam'], how='left')
 rng = np.random.default_rng(0)
 def boot(z, col):                                      # resample whole games
