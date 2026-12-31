@@ -26,16 +26,16 @@ te['x_sit'] = sit.predict(X)
 te['x_chosen'] = [te.at[i, 'x_' + c] for i, c in zip(te.index, te.call)]
 opts = te[['x_' + c for c in CALLS]]
 te['x_best'] = opts.max(axis=1); te['best'] = opts.idxmax(axis=1).str[2:]
-# history behind each option: training snaps with the same call and down, distance within 25% (at least 1 yard),
+# history behind each option: training snaps with the same call, down and goal-to-go status, distance within 25% (at least 1 yard),
 # and field position within 10 yards (5 inside either 10). A best call with under MIN_HIST of them is a leap, not a finding.
 MIN_HIST = 100
 def history(tr, te):
-    H = np.zeros((4, len(CALLS), 41, 100))
-    np.add.at(H, (tr.down.astype(int).values, tr.call.map(CALLS.index).values, tr.ydstogo.clip(1, 40).astype(int).values, tr.yardline_100.astype(int).values), 1)
+    H = np.zeros((2, 4, len(CALLS), 41, 100))          # goal to go is its own situation: no first down short of the end zone
+    np.add.at(H, (tr.goal_to_go.astype(int).values, tr.down.astype(int).values, tr.call.map(CALLS.index).values, tr.ydstogo.clip(1, 40).astype(int).values, tr.yardline_100.astype(int).values), 1)
     out = np.empty((len(te), len(CALLS)))
-    for i, (d, y, f) in enumerate(zip(te.down.astype(int), te.ydstogo.clip(1, 40).astype(int), te.yardline_100.astype(int))):
+    for i, (g, d, y, f) in enumerate(zip(te.goal_to_go.astype(int), te.down.astype(int), te.ydstogo.clip(1, 40).astype(int), te.yardline_100.astype(int))):
         w = max(1, round(0.25 * y)); fw = 5 if f <= 10 or f >= 90 else 10
-        out[i] = H[d, :, max(1, y - w):y + w + 1, max(1, f - fw):f + fw + 1].sum((1, 2))
+        out[i] = H[g, d, :, max(1, y - w):y + w + 1, max(1, f - fw):f + fw + 1].sum((1, 2))
     return out
 hist = history(tr, te); row = np.arange(len(te))
 te['best_hist'] = hist[row, te.best.map(CALLS.index).values]
