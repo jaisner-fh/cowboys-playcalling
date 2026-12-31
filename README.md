@@ -26,6 +26,7 @@ Other measures on the page:
 - First down: pass rate vs expected (nflverse pass probability for the same spot; scrambles count as pass calls), run and pass results, and call value split into 1st down vs 2nd and 3rd down, so a good later-down grade can't hide a bad first down.
 - Run game by down: rush EPA and success rate on 1st, 2nd and 3rd down and on 1st down in and outside the red zone, the team vs the league with ranks, this season or the last two.
 - Go, kick or punt: every 4th down graded by win probability. Going for it uses the conversion rate for that distance and spot plus the typical gain; kicking uses the make rate by distance, a kickoff after a make and the spot of the kick after a miss; punting uses where opponents start after punts from that spot. Calls under a point apart count as toss-ups.
+- Using both downs: on 3rd and 3 or 4 where going on 4th beats kicking, how often each team runs and how often it then goes. It is a tendency, not part of the call grade: a grade built on the two-down plan was tested out of sample and did no better than the current one.
 - 4th and short play call: win probability given up vs the best choice of sneak, run or pass by formation on 4th and 1 or 2, with a small ball-spot adjustment from 2017 tracking data.
 
 Tested out of sample (trained through 2024, scored on 2025 and 2026), calls the model preferred did better in real results. Known soft spots: it overrates passes on 2nd and 3rd and short, and it is a little high on under-center passes. Treat one snap as a flag to rewatch, not a verdict. One game's call value is small next to its execution. The season trend is the signal.
@@ -86,6 +87,7 @@ cd docs && python -m http.server 8000   # then open http://localhost:8000
 | `pipeline/grades.py` | Rolls snaps up to team-game and season grades with ranks |
 | `pipeline/export_site.py` | Writes the JSON files the page reads into `docs/data/` |
 | `pipeline/defense.py` | The defensive report card and its data files |
+| `pipeline/two_down.py` | The run rate and go rate on 3rd and 3 or 4 when going on 4th is the better choice |
 | `docs/index.html`, `docs/defense.html`, `docs/callers.html` | The pages |
 | `pipeline/callers.py` | Who calls plays for each team, and the callers page's grades |
 | `pipeline/styles.py` | Style profiles for the callers page |

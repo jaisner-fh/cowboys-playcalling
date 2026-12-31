@@ -10,6 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script src="teams.js"></script>
+<script>window.DASH_FILES = ['meta', 'season', 'two_down'];</script>
 <script src="dash-lite.js"></script>
 <style>
 :root {
@@ -295,6 +296,19 @@ footer a { color: inherit; }
         <tbody data-draw="decisions_tbody"></tbody>
       </table>
     </div>
+  </section>
+
+  <section class="pc-sec" id="two-down">
+    <h2>Using both downs on 3rd and 3 or 4</h2>
+    <p class="pc-sub">Third and 3 or 4 where going on 4th is worth more expected points than kicking. Since 2018, runs and passes have picked up the first down equally often here, but a failed run leaves 4th and 1 or 2 about 60% of the time and a failed pass about 11%. So the run is the better call if you plan to go, and has no edge if you plan to kick. This is a tendency, not part of the call grade, and each team has only a few dozen snaps.</p>
+    <p class="pc-sub" data-draw="two_note"></p>
+    <div class="pc-card pc-tablewrap" style="max-height:440px;overflow-y:auto">
+      <table class="pc-table">
+        <thead><tr><th>#</th><th class="l">Team</th><th>Snaps</th><th>Runs</th><th>Run rate</th><th>Last two seasons</th><th>Came up short</th><th>Went on 4th</th><th>Go rate</th></tr></thead>
+        <tbody data-draw="two_tbody"></tbody>
+      </table>
+    </div>
+    <p class="pc-sub" style="margin-top:8px">Left out: QB runs, the last minute of each half, and games under 5% or over 95% win probability.</p>
   </section>
 
   <section class="pc-sec" id="costly">
@@ -770,6 +784,23 @@ dash.draw('thin_tbody', (el) => {
     pc.cell(tr, d.week); pc.cell(tr, d.defteam, 'l'); pc.cell(tr, d.situation_text, 'l'); pc.cell(tr, d.call_label, 'l'); pc.cell(tr, d.best_label, 'l');
     pc.cell(tr, d3.format('.0f')(+d.best_hist)); pc.cell(tr, d3.format('.2f')(+d.call_cost));
     pc.cell(tr, d.backed_label === d.call_label ? 'The call made' : d.backed_label, 'l'); pc.cell(tr, d3.format('.2f')(+d.backed_cost));
+    el.appendChild(tr);
+  });
+});
+dash.draw('two_note', (el) => {
+  const r = dash.data('two_down'); if (r.status !== 'ok') { el.textContent = ''; return; }
+  const t = r.data.find((d) => d.posteam === TEAM.id), n = r.data.find((d) => d.posteam === 'NFL'); if (!t || !n || !t.snaps) { el.textContent = ''; return; }
+  const f = d3.format('.0%');
+  el.textContent = TEAM.id + ' has run on ' + t.runs + ' of ' + t.snaps + ' (' + f(t.run_rate) + ', ' + pc.ord(t.run_rate_rank) + ' of 32; league ' + f(n.run_rate) + ') and gone for it on ' + t.went + ' of the ' + t.failed + ' that came up short (league ' + f(n.went_rate) + ').';
+});
+dash.draw('two_tbody', (el) => {
+  const r = dash.data('two_down'); el.replaceChildren();
+  if (r.status !== 'ok') { pc.emptyRow(el, r.status === 'error' ? 'Could not load this table.' : '—', 9); return; }
+  const f = (v) => (v == null ? '—' : d3.format('.0%')(+v));
+  r.data.slice().sort((a, b) => (b.posteam === 'NFL') - (a.posteam === 'NFL') || b.run_rate - a.run_rate || a.posteam.localeCompare(b.posteam)).forEach((d) => {
+    const tr = document.createElement('tr'); if (d.posteam === TEAM.id) tr.className = 'sel';
+    pc.cell(tr, d.posteam === 'NFL' ? '' : d.run_rate_rank); pc.cell(tr, d.posteam === 'NFL' ? 'League' : d.posteam, 'l'); pc.cell(tr, d.snaps); pc.cell(tr, d.runs); pc.cell(tr, f(d.run_rate)); pc.cell(tr, f(d.run_rate_two));
+    pc.cell(tr, d.failed); pc.cell(tr, d.went); pc.cell(tr, f(d.went_rate));
     el.appendChild(tr);
   });
 });
